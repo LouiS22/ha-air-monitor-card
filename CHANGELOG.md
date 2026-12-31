@@ -1,12 +1,52 @@
 # Changelog
 
-All notable changes to Air Quality Card will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Everything above 0.15.4 is derived from the pull requests merged
-between two release tags, so the list keeps itself and a check refuses an entry
-that no longer matches. 0.15.4 and below were written by hand,
-before that derivation existed, and are kept exactly as they were.
+This repository is a fork of [wilsto/air-quality-card](https://github.com/wilsto/air-quality-card)
+taken at its version 0.22.2, and numbers its own releases from 0.1.0.
+
+## [0.1.0] - 2026-12-31
+
+### Removed
+
+- The `air-quality-card` element name. Other HACS cards define it too, and only one of them can load. Use `type: custom:air-monitor-card`
+
+### Added
+
+- `air_quality_standard` chooses the scale, and the editor says which are indoor and which outdoor: Hungarian indoor guideline (`hu_indoor`, the default), Hungarian index (`hu_outdoor`), European index (`eu_outdoor`), or WHO (`who`)
+- The scale in use is written under the readings. `display.show_standard: false` hides it
+- A new card finds the Sensirion sensors of the house and puts each one in its place
+- `voc_index` and `nox_index` presets for the Sensirion gas indexes
+- `limits` also accepts two boundaries, for three zones
+- `display.language: auto` follows the language of Home Assistant
+- Hungarian names for the threshold bands, and a fully Hungarian editor
+- The project builds, type-checks, lints and tests from this repository alone, and a workflow runs all four
+
+### Changed
+
+- The card and its editor speak Hungarian by default. English and the other languages remain selectable
+- The editor follows the language of the card and names the sensors in it
+- The editor writes only the options you changed, no longer every default
+- CO2, particulates, formaldehyde and humidity follow the Hungarian indoor guideline by default. On the other scales humidity is ideal from 40 to 60 % instead of 40 to 50 %
+- The shipped file is `dist/ha-air-monitor-card.js` and the editor element `air-monitor-card-editor`
+- Icons and the documentation link point to this repository
+- The pictures in the documentation show this version
+
+### Fixed
+
+- The numbers under a threshold scale are no longer green in the middle, where no value is ideal
+- Air quality index and noise read "lower is better": clean air at 10 and a quiet room at 15 dB are no longer faults
+- A `setpoint` or `setpoint_entity` on a preset with thresholds is used instead of being ignored
+- Leaving explicit thresholds in the editor works, and choosing them starts from usable values
+- A new card starts from air sensors you really have, so its preview in the card picker is no longer an error
+- `gradient: false` paints the bands of the scale itself: clean air no longer sits on a red block
+- A sensor without a reading shows its state on a grey bar, where it showed a comma on a coloured one
+- The preset list of the editor shows its sections as headings
+
+# History of the original card
+
+Everything above 0.15.4 is derived from the pull requests merged between two
+release tags. 0.15.4 and below were written by hand.
 
 ## [0.22.2] - 2026-10-17
 

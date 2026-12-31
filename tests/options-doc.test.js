@@ -11,15 +11,15 @@ import { resolve } from 'node:path';
 // count. Every one of them ended up lying, so this one gets a test rather than
 // good intentions.
 
-const root = resolve(__dirname, '../../..');
+const root = resolve(__dirname, '..');
 // Line endings are normalised because git checks these files out with CRLF on
 // Windows. Slicing a table on a bare blank line then matched nothing, the slice
 // ran to the end of the file and swallowed the next table. It passed in CI,
 // which checks out LF, and failed only on a Windows working copy.
 const read = p => readFileSync(resolve(root, p), 'utf8').replace(/\r\n/g, '\n');
 
-const types = read('packages/core/src/ha/types.ts');
-const readme = read('scripts/dist-readmes/pool-monitor-card/README.md');
+const types = read('src/ha/types.ts');
+const readme = read('README.md');
 
 const keysOf = name => {
   const start = types.indexOf(`interface ${name}`);

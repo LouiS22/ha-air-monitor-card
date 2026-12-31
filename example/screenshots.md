@@ -1,7 +1,6 @@
 # Air Monitor Card in detail
 
-Eight ways to configure the same card. Each one is generated from the source
-at the current version, so what is below is what this version does.
+Eight ways to configure the same card.
 
 Back to the [README](../README.md).
 
@@ -37,7 +36,7 @@ When the ideal sits at one end rather than in the middle, give the four boundari
 
 ## Seventeen languages
 
-Measurement names and verdicts follow the language you pick, or the one Home Assistant is already in. This one is French.
+Measurement names and verdicts are in Hungarian unless you pick another language, and `language: auto` follows Home Assistant. This one is the default, Hungarian.
 
 ![Seventeen languages](language.png)
 
@@ -49,6 +48,6 @@ A device that publishes its own verdict can show it, for the whole card or for o
 
 ## When a sensor stops answering
 
-A reading that is missing, unavailable or not a number is drawn grey and left flat, rather than pretending to be zero.
+A reading that is missing, unavailable or not a number is drawn grey and left flat, rather than pretending to be zero. An entity that does not exist is named in a warning.
 
 ![When a sensor stops answering](unavailable.png)

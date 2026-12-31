@@ -15,16 +15,16 @@ import { resolve } from 'node:path';
 // so even with ha-card in place card-mod could not reach font sizes (@apsmith12).
 // Dynamic inline styles, computed positions and colours, legitimately stay.
 
-const root = resolve(__dirname, '../..');
+const root = resolve(__dirname, '..');
 const read = p => readFileSync(resolve(root, p), 'utf8');
 
 describe('the card uses the standard Home Assistant container', () => {
   it('renders an <ha-card>', () => {
-    expect(read('core/src/card-base.ts')).toContain('<ha-card');
+    expect(read('src/card-base.ts')).toContain('<ha-card');
   });
 
   it('no longer imitates a card on :host', () => {
-    const styles = read('core/src/styles/styles.ts');
+    const styles = read('src/styles/styles.ts');
     const host = styles.match(/:host \{[^}]*\}/s)?.[0] ?? '';
     expect(host).not.toMatch(/--ha-card-background/);
     expect(host).not.toMatch(/--ha-card-border-radius/);
@@ -33,7 +33,7 @@ describe('the card uses the standard Home Assistant container', () => {
 });
 
 describe('static styling lives in the stylesheet, where card-mod can reach it', () => {
-  const content = () => read('core/src/components/card-content.ts');
+  const content = () => read('src/components/card-content.ts');
 
   it('no inline style fixes a size', () => {
     const inline = content().match(/style="[^"]*"/g) ?? [];

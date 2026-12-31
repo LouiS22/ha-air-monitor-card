@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
-import { SensorMonitorCard } from '../../sensor-monitor/src/sensor-monitor-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
+import { SensorMonitorCard } from './helpers/sibling-cards.js';
 
 // @genem2 on sensor-monitor-card#3: "Any chance it can be made to use a value
 // from an attribute? (Hate to make a bunch of template sensors.)"

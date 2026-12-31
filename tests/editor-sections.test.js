@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import '../src/editor/sensor-editor.js';
-import { POOL_SENSORS } from '../../pool-monitor/src/sensors.js';
+import { POOL_SENSORS } from './helpers/sibling-cards.js';
 
 // The editor showed eighteen fields per sensor at the same visual weight while
 // only `entity` is required, and three options shipped in 2.14.0 were not in it
@@ -9,6 +9,7 @@ import { POOL_SENSORS } from '../../pool-monitor/src/sensors.js';
 
 const build = async (sensors, opts = {}) => {
   const el = document.createElement('monitor-sensor-editor');
+  el.language = 'en';
   el.hass = { language: 'en', states: {}, entities: {} };
   el.registry = opts.registry ?? POOL_SENSORS;
   el.freeform = opts.freeform ?? false;

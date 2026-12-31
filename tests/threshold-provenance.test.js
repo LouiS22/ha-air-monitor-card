@@ -14,8 +14,6 @@ import { AIR_QUALITY_SENSORS } from '../src/sensors.js';
 // can check. It is: every bound is either quoted from a named source, or
 // declared as ours. Those two never blur into each other, and a bound that is
 // neither does not ship.
-//
-// Reference for the shape: packages/aquarium-monitor/tests/nitrogen-bands.test.js.
 
 // Line endings are normalised because git checks the file out with CRLF on
 // Windows, which would leave a stray \r on every comment line collected here.
@@ -45,7 +43,7 @@ const build = (key, value) => {
     },
     entities: {},
   };
-  card.setConfig({ sensors: { [key]: { entity } } });
+  card.setConfig({ air_quality_standard: 'who', display: { language: 'en' }, sensors: { [key]: { entity } } });
   return card.processData()[`${key}_1`];
 };
 
@@ -67,6 +65,10 @@ const DELIVERED = {
   tvoc: { unit: 'µg/m³', limits: [300, 1000, 3000, 10000], ours: [] },
   formaldehyde: { unit: 'µg/m³', limits: [10, 30, 50, 100], ours: [] },
   radon: { unit: 'Bq/m³', limits: [50, 100, 150, 300], ours: [50] },
+  aqi: { unit: 'AQI', limits: [51, 101, 151, 201], ours: [] },
+  voc_index: { unit: '', label: 'points', limits: [200, 250, 350, 400], ours: [] },
+  nox_index: { unit: '', label: 'points', limits: [50, 100, 300, 350], ours: [] },
+  noise: { unit: 'dB', limits: [35, 45, 55, 65], ours: [65] },
 };
 
 describe('every band preset is accounted for', () => {
@@ -98,7 +100,7 @@ describe.each(Object.entries(DELIVERED))('%s thresholds', (key, expected) => {
   it('states, for each bound, whether it is quoted or ours', () => {
     const block = provenanceBlock(key);
     expected.limits.forEach(value => {
-      const marker = new RegExp(`^//\\s+${String(value).replace('.', '\\.')} ${expected.unit} - `);
+      const marker = new RegExp(`^//\\s+${String(value).replace('.', '\\.')} ${expected.label ?? expected.unit} - `);
       const line = block.find(l => marker.test(l));
       expect(line, `${key}: ${value} ${expected.unit} has no provenance line`).toBeDefined();
       const status = expected.ours.includes(value) ? 'OURS' : 'taken as published';

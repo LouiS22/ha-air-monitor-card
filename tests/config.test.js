@@ -17,7 +17,7 @@ describe('Core Config', () => {
       expect(DEFAULT_DISPLAY).toHaveProperty('show_icons', true);
       expect(DEFAULT_DISPLAY).toHaveProperty('show_units', true);
       expect(DEFAULT_DISPLAY).toHaveProperty('gradient', true);
-      expect(DEFAULT_DISPLAY).toHaveProperty('language', 'en');
+      expect(DEFAULT_DISPLAY).toHaveProperty('language', 'hu');
     });
   });
 

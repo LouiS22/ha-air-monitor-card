@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { translations } from '../src/locales/translations.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
-import { AquariumMonitorCard } from '../../aquarium-monitor/src/aquarium-monitor-card.js';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
 
 // A preset with no name renders its own key. The air card wrote `sensor.pm25`
 // under the bar, and the aquarium card `sensor.ammonia`, on every install in
@@ -14,9 +12,13 @@ import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
 // is the same mistake each of those made, so it gets the same treatment.
 
 const CARDS = {
-  'pool-monitor': PoolMonitorCard,
-  'aquarium-monitor': AquariumMonitorCard,
   'air-monitor': AirQualityCard,
+};
+
+const shownIn = (Card, key) => {
+  const card = new Card();
+  card.setConfig({ display: { language: 'en' }, sensors: {} });
+  return card.sensorName(key);
 };
 
 const presets = Object.entries(CARDS).flatMap(([card, Card]) =>
@@ -60,7 +62,7 @@ describe('the name offered and the name shown are the same name', () => {
     it(card, () => {
       const disagree = Object.entries(Card.SENSORS)
         .filter(([, preset]) => preset.name)
-        .map(([key, preset]) => [key, preset.name, new Card().sensorName(key)])
+        .map(([key, preset]) => [key, preset.name, shownIn(Card, key)])
         .filter(([, offered, shown]) => offered !== shown)
         .map(([key, offered, shown]) => `${key}: editeur "${offered}", carte "${shown}"`);
       expect(disagree).toEqual([]);

@@ -69,6 +69,30 @@ export default {
     4: 'Poor',
     5: 'Very Poor',
   },
+  // Zones of the Hungarian indoor guideline. The numbers are the bands they
+  // take the place of: best, middle, worst.
+  band_nngyk: {
+    1: 'Within guideline',
+    3: 'Above guideline',
+    5: 'Above action level',
+  },
+  // Which scale is in force, written under the readings.
+  scale_note: {
+    hu_indoor: 'Indoor scale: Hungarian guideline (NNGYK)',
+    hu_outdoor: 'Outdoor scale: Hungarian air quality index',
+    eu_outdoor: 'Outdoor scale: European index (EEA)',
+    who: 'Indoor and outdoor scale: WHO',
+  },
+  // Categories of the Hungarian air quality index, in the wording of its own
+  // English page. The card has five bands, so the last one also covers the
+  // sixth category, "Extremely poor".
+  band_hu: {
+    1: 'Excellent',
+    2: 'Good',
+    3: 'Moderate',
+    4: 'Poor',
+    5: 'Very Poor',
+  },
   // Spoken form of the rise and fall indicator. The chevrons next to the value
   // are hidden from assistive technology and one of these is read instead: a
   // screen reader announces a run of `›` as punctuation, or as nothing.
@@ -123,9 +147,18 @@ export default {
   // the markup, while the card itself speaks seventeen languages. A Hungarian
   // user read their card in Hungarian and configured it in English.
   //
-  // The editor follows `hass.language`, not the card's display language: the
-  // person configuring is not necessarily the person looking at the result.
+  // The editor speaks the language of the card, `display.language`.
   editor: {
+    sensors: 'Sensors',
+    language_auto: 'Automatic (Home Assistant language)',
+    air_quality_standard: 'Rating scale (indoor / outdoor)',
+    standard: {
+      hu_indoor: 'INDOOR: Hungarian guideline (NNGYK)',
+      hu_outdoor: 'OUTDOOR: Hungarian index',
+      eu_outdoor: 'OUTDOOR: European index (EEA)',
+      who: 'INDOOR AND OUTDOOR: WHO, with the US index for AQI',
+    },
+    show_standard: 'Show the scale in use',
     attribute: 'Attribute',
     attribute_hint: 'Leave empty to use the state',
     required: 'required',
@@ -278,6 +311,8 @@ export default {
     pm10: 'PM10',
     voc: 'VOC',
     tvoc: 'TVOC',
+    voc_index: 'VOC Index',
+    nox_index: 'NOx Index',
     formaldehyde: 'Formaldehyde',
     radon: 'Radon',
     aqi: 'Air Quality Index',

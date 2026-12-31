@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 import { presetInUnit } from '../src/temperature-unit.js';
 
 /**

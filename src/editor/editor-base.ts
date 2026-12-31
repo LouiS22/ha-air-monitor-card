@@ -7,6 +7,7 @@ import { DEFAULT_DISPLAY, DEFAULT_COLORS } from '../configs/config.js';
 import { generalSchema, displaySchema, colorsSchema } from './ha-form-schemas.js';
 import { editorStyles } from './editor-styles.js';
 import { editorText } from './editor-i18n.js';
+import { resolveLanguage } from '../locales/translations.js';
 
 export abstract class MonitorEditorBase extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) hass!: HomeAssistant;
@@ -14,22 +15,26 @@ export abstract class MonitorEditorBase extends LitElement implements LovelaceCa
 
   static styles = editorStyles;
 
-  /** Editor labels follow the Home Assistant language, see editor-i18n. */
+  /** The editor speaks the language of the card it edits, see editor-i18n. */
+  protected get language(): string {
+    return resolveLanguage(this._config?.display?.language, this.hass);
+  }
+
   protected t(key: string): string {
-    return editorText(this.hass, key);
+    return editorText(this.language, key);
   }
 
   abstract get sensorsRegistry(): SensorsRegistry;
   abstract get hasPresets(): boolean;
   abstract renderSensorSection(): TemplateResult;
 
+  /** Card-level options a card adds to the first form, each with its default. */
+  protected get extraFields(): (HaFormSchema & { default: string })[] {
+    return [];
+  }
+
   setConfig(config: CardConfig): void {
-    this._config = {
-      ...config,
-      display: { ...DEFAULT_DISPLAY, ...config.display },
-      colors: { ...DEFAULT_COLORS, ...config.colors },
-      sensors: config.sensors || {},
-    };
+    this._config = { ...config, sensors: config.sensors || {} };
   }
 
   protected render(): TemplateResult {
@@ -43,22 +48,23 @@ export abstract class MonitorEditorBase extends LitElement implements LovelaceCa
             .data=${{
               title: this._config.title || '',
               status_entity: this._config.status_entity || '',
+              ...this._extraValues(),
             }}
-            .schema=${generalSchema(k => this.t(k))}
+            .schema=${[...generalSchema(k => this.t(k)), ...this.extraFields]}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._generalChanged}
           ></ha-form>
         </div>
 
         <div class="section">
-          <div class="section-header">Sensors</div>
+          <div class="section-header">${this.t('sensors')}</div>
           ${this.renderSensorSection()}
         </div>
 
         <ha-expansion-panel .header=${this.t('display_options')}>
           <ha-form
             .hass=${this.hass}
-            .data=${this._config.display}
+            .data=${{ ...DEFAULT_DISPLAY, ...this._config.display }}
             .schema=${displaySchema(k => this.t(k))}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._displayChanged}
@@ -68,7 +74,7 @@ export abstract class MonitorEditorBase extends LitElement implements LovelaceCa
         <ha-expansion-panel .header=${this.t('colors')}>
           <ha-form
             .hass=${this.hass}
-            .data=${this._config.colors}
+            .data=${{ ...DEFAULT_COLORS, ...this._config.colors }}
             .schema=${colorsSchema(k => this.t(k))}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._colorsChanged}
@@ -81,24 +87,56 @@ export abstract class MonitorEditorBase extends LitElement implements LovelaceCa
   private _generalChanged(ev: CustomEvent): void {
     ev.stopPropagation();
     const value = ev.detail.value as Record<string, unknown>;
-    this._config = {
-      ...this._config,
+    const written = this._config as unknown as Record<string, unknown>;
+    const next: Record<string, unknown> = {
+      ...written,
       title: (value.title as string) || undefined,
       status_entity: (value.status_entity as string) || undefined,
     };
+    for (const { name, default: fallback } of this.extraFields) {
+      const picked = value[name] || fallback;
+      // A default nobody wrote stays out of the YAML, as in `_withGroup`.
+      if (name in written || picked !== fallback) next[name] = picked;
+    }
+    this._config = next as unknown as CardConfig;
     this._fireConfigChanged();
+  }
+
+  private _extraValues(): Record<string, unknown> {
+    const written = this._config as unknown as Record<string, unknown>;
+    return Object.fromEntries(this.extraFields.map(f => [f.name, written[f.name] ?? f.default]));
   }
 
   private _displayChanged(ev: CustomEvent): void {
     ev.stopPropagation();
-    this._config = { ...this._config, display: { ...this._config.display, ...ev.detail.value } };
+    this._config = this._withGroup('display', DEFAULT_DISPLAY, ev.detail.value);
     this._fireConfigChanged();
   }
 
   private _colorsChanged(ev: CustomEvent): void {
     ev.stopPropagation();
-    this._config = { ...this._config, colors: { ...this._config.colors, ...ev.detail.value } };
+    this._config = this._withGroup('colors', DEFAULT_COLORS, ev.detail.value);
     this._fireConfigChanged();
+  }
+
+  /**
+   * Stores what the user changed in one group of options, and nothing else.
+   * The form always hands back every field: writing them all out would freeze
+   * today's defaults into the YAML. A field already in the YAML stays there.
+   */
+  private _withGroup(
+    group: 'display' | 'colors',
+    defaults: object,
+    value: Record<string, unknown>,
+  ): CardConfig {
+    const written = (this._config[group] ?? {}) as unknown as Record<string, unknown>;
+    const known = defaults as Record<string, unknown>;
+    const kept = Object.entries({ ...written, ...value }).filter(
+      ([key, v]) => v !== undefined && v !== '' && (key in written || v !== known[key]),
+    );
+    const next: Record<string, unknown> = { ...this._config, [group]: Object.fromEntries(kept) };
+    if (kept.length === 0) delete next[group];
+    return next as unknown as CardConfig;
   }
 
   protected _sensorsChanged(ev: CustomEvent): void {

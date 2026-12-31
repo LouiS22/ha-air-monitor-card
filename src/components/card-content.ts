@@ -3,7 +3,7 @@ import type { CardConfig, SensorData, StatusData } from '../ha/types.js';
 import { trendGlyphs } from '../trend.js';
 import { overflowGlyph, type ScaleOverflow } from '../scale.js';
 import { readableTextOn } from '../contrast.js';
-import { getTranslation } from '../locales/translations.js';
+import { getTranslation, resolveLanguage } from '../locales/translations.js';
 
 /**
  * The row-level refusal, in the card's language.
@@ -14,7 +14,7 @@ import { getTranslation } from '../locales/translations.js';
  * translated here rather than in the base for that reason alone.
  */
 const noData = (config: CardConfig): string =>
-  getTranslation(config?.display?.language || 'en', 'warning.no_data');
+  getTranslation(resolveLanguage(config?.display?.language), 'warning.no_data');
 
 /**
  * Horizontal offset for a scale label.
@@ -256,9 +256,72 @@ export class cardContent {
    * the eye lands on, and it is the number the severity is a verdict about.
    */
   static generateReading(data: SensorData): TemplateResult | string {
-    if (data.value == null) return ',';
+    if (data.value == null) return html`<bdi>${data.missing_label || '–'}</bdi>`;
     if (data.blink) return html`<bdi class="blink">${data.value} ${data.unit}</bdi>`;
     return html`<bdi>${data.value} ${data.unit}</bdi>`;
+  }
+
+  /**
+   * The bar, one implementation for both layouts.
+   *
+   * A monotonic scale is painted flat, band by band, on its own thresholds,
+   * whatever `display.gradient` says. The other two are a gradient by default
+   * and flat bands when it is off, cut where the card itself changes verdict.
+   */
+  static generateBar(config: CardConfig, data: SensorData): TemplateResult {
+    return html`<div
+      class="progress-bar-child"
+      style="background: ${cardContent.barBackground(config, data)};"
+    ></div>`;
+  }
+
+  /**
+   * The numbers under the bar, one per boundary.
+   *
+   * The middle one is the ideal on a scale built around a setpoint, and is
+   * green there. On `limits` it is a threshold like the others.
+   */
+  static generateLabels(config: CardConfig, data: SensorData): TemplateResult {
+    const ideal = data.monotonic_stops ? -1 : 2;
+    return html`<div class="gauge-labels">
+      ${data.setpoint_class.map((label, i) => {
+        const at = data.label_positions[i];
+        const colour = i === ideal ? `;color:${config.colors.normal}` : '';
+        return html`<span
+          class="gauge-label"
+          style="left: ${at}%;transform:${labelShift(at)}${colour}"
+          >${label}</span
+        >`;
+      })}
+    </div>`;
+  }
+
+  static barBackground(config: CardConfig, data: SensorData): string {
+    const { warn, low, normal, cool } = config.colors;
+    if (data.no_reading) return 'var(--disabled-text-color, #bdbdbd)';
+
+    const gradient = (stops: string) => `linear-gradient(to right, ${stops})`;
+    if (data.monotonic_stops) return gradient(data.monotonic_stops);
+
+    const heatflow = data.mode === 'heatflow';
+    if (config.display.gradient) {
+      if (heatflow) return gradient(`${cool} 15%, ${low} 50%, ${warn} 85%`);
+      // Placed between the boundaries of this very scale, so that uneven steps
+      // move the green with them. Even steps give the round 5, 30, 70 and 95.
+      const [a, b, c, d, e] = data.label_positions;
+      const at = (from: number, to: number, share: number) =>
+        `${Number((from + (to - from) * share).toFixed(1))}%`;
+      return gradient(
+        `${warn} ${at(0, a, 0.3)}, ${low} ${at(a, b, 0.8)}, ` +
+          `${normal} ${at(b, c, 0.6)}, ${normal} ${at(c, d, 0.4)}, ` +
+          `${low} ${at(d, e, 0.2)}, ${warn} ${at(e, 100, 0.7)}`,
+      );
+    }
+
+    const [p0, p1, , p3, p4] = data.label_positions;
+    const colours = heatflow ? [cool, normal, warn] : [warn, low, normal, low, warn];
+    const edges = heatflow ? [0, p1, p3, 100] : [0, p0, p1, p3, p4, 100];
+    return gradient(colours.map((c, i) => `${c} ${edges[i]}%, ${c} ${edges[i + 1]}%`).join(', '));
   }
 
   static generateBody(config: CardConfig, data: SensorData): TemplateResult {
@@ -310,60 +373,7 @@ export class cardContent {
               ></div>
             </div>
             <div class="pool-monitor-container">
-              ${config.display.gradient
-                ? html`
-                    <div
-                      class="progress-bar-child"
-                      style="background: linear-gradient(to right,
-                  ${data.monotonic_stops
-                        ? data.monotonic_stops
-                        : data.mode === 'heatflow'
-                          ? `${config.colors.cool} 15%,
-                     ${config.colors.low} 50%,
-                     ${config.colors.warn} 85%`
-                          : `${config.colors.warn} 5%,
-                     ${config.colors.low} 30%,
-                     ${config.colors.normal},
-                     ${config.colors.normal},
-                     ${config.colors.low} 70%,
-                     ${config.colors.warn} 95%`}
-                );"
-                    ></div>
-                  `
-                : html`
-                    <div class="grid-container">
-                      <div
-                        style="background-color: ${config.colors
-                          .warn}; grid-column: 1; border-radius: 5px 0px 0px 5px"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.low}; grid-column: 2;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.normal}; grid-column: 3;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.normal}; grid-column: 4;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.low}; grid-column: 5;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors
-                          .warn}; grid-column: 6; border-radius: 0px 5px 5px 0px;"
-                        class="grid-item item-row"
-                      ></div>
-                    </div>
-                    <div class="gauge-scale">
-                      <span>${(data as any).min}</span>
-                      <span>${(data as any).max}</span>
-                    </div>
-                  `}
+              ${cardContent.generateBar(config, data)}
               ${data.pct_min !== data.pct_cursor
                 ? html`<div
                     class="cursor-text"
@@ -383,43 +393,7 @@ export class cardContent {
                   ></div>`
                 : ''}
             </div>
-            <div class="gauge-labels">
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[0]}%;transform:${labelShift(
-                  data.label_positions[0],
-                )}"
-                >${data.setpoint_class[0]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[1]}%;transform:${labelShift(
-                  data.label_positions[1],
-                )}"
-                >${data.setpoint_class[1]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[2]}%;transform:${labelShift(
-                  data.label_positions[2],
-                )};color:${config.colors.normal}"
-                >${data.setpoint_class[2]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[3]}%;transform:${labelShift(
-                  data.label_positions[3],
-                )}"
-                >${data.setpoint_class[3]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[4]}%;transform:${labelShift(
-                  data.label_positions[4],
-                )}"
-                >${data.setpoint_class[4]}</span
-              >
-            </div>
+            ${cardContent.generateLabels(config, data)}
           </div>
         </div>
       </div>
@@ -510,60 +484,7 @@ export class cardContent {
             : ''}
           <div class="sensor-gauge">
             <div class="pool-monitor-container">
-              ${config.display.gradient
-                ? html`
-                    <div
-                      class="progress-bar-child"
-                      style="background: linear-gradient(to right,
-                  ${data.monotonic_stops
-                        ? data.monotonic_stops
-                        : data.mode === 'heatflow'
-                          ? `${config.colors.cool} 15%,
-                     ${config.colors.low} 50%,
-                     ${config.colors.warn} 85%`
-                          : `${config.colors.warn} 5%,
-                     ${config.colors.low} 30%,
-                     ${config.colors.normal},
-                     ${config.colors.normal},
-                     ${config.colors.low} 70%,
-                     ${config.colors.warn} 95%`}
-                );"
-                    ></div>
-                  `
-                : html`
-                    <div class="grid-container">
-                      <div
-                        style="background-color: ${config.colors
-                          .warn}; grid-column: 1; border-radius: 5px 0px 0px 5px"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.low}; grid-column: 2;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.normal}; grid-column: 3;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.normal}; grid-column: 4;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors.low}; grid-column: 5;"
-                        class="grid-item item-row"
-                      ></div>
-                      <div
-                        style="background-color: ${config.colors
-                          .warn}; grid-column: 6; border-radius: 0px 5px 5px 0px;"
-                        class="grid-item item-row"
-                      ></div>
-                    </div>
-                    <div class="gauge-scale">
-                      <span>${(data as any).min}</span>
-                      <span>${(data as any).max}</span>
-                    </div>
-                  `}
+              ${cardContent.generateBar(config, data)}
               <div
                 class="compact-cursor"
                 style="background-color: ${config.colors
@@ -617,43 +538,7 @@ export class cardContent {
                   ></div>`
                 : ''}
             </div>
-            <div class="gauge-labels">
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[0]}%;transform:${labelShift(
-                  data.label_positions[0],
-                )}"
-                >${data.setpoint_class[0]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[1]}%;transform:${labelShift(
-                  data.label_positions[1],
-                )}"
-                >${data.setpoint_class[1]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[2]}%;transform:${labelShift(
-                  data.label_positions[2],
-                )};color:${config.colors.normal}"
-                >${data.setpoint_class[2]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[3]}%;transform:${labelShift(
-                  data.label_positions[3],
-                )}"
-                >${data.setpoint_class[3]}</span
-              >
-              <span
-                class="gauge-label"
-                style="left: ${data.label_positions[4]}%;transform:${labelShift(
-                  data.label_positions[4],
-                )}"
-                >${data.setpoint_class[4]}</span
-              >
-            </div>
+            ${cardContent.generateLabels(config, data)}
           </div>
         </div>
       </div>

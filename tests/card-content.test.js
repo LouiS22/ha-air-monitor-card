@@ -1,4 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { render } from 'lit';
 import { cardContent } from '../src/components/card-content.js';
 
 /**
@@ -88,7 +89,7 @@ describe('cardContent', () => {
 
     test('should include icon container when hide_icon is false', () => {
       const result = cardContent.generateBody(defaultConfig, defaultData);
-      const { statics, values } = templateParts(result);
+      const { values } = templateParts(result);
       // The icon template is in the values (conditional)
       const hasIconTemplate = values.some(
         v => v && v.strings && v.strings.join('').includes('pool-monitor-entity-img'),
@@ -116,16 +117,6 @@ describe('cardContent', () => {
       expect(hasGradient).toBe(true);
     });
 
-    test('should render grid template when gradient is false', () => {
-      const config = { ...defaultConfig, display: { ...defaultConfig.display, gradient: false } };
-      const result = cardContent.generateBody(config, defaultData);
-      const { values } = templateParts(result);
-      const hasGrid = values.some(
-        v => v && v.strings && v.strings.join('').includes('grid-container'),
-      );
-      expect(hasGrid).toBe(true);
-    });
-
     test('should wrap icon and bar in section-row flex container', () => {
       const result = cardContent.generateBody(defaultConfig, defaultData);
       const { statics } = templateParts(result);
@@ -139,15 +130,15 @@ describe('cardContent', () => {
     });
 
     test('should contain gauge-labels for absolute-positioned labels', () => {
-      const result = cardContent.generateBody(defaultConfig, defaultData);
-      const { statics } = templateParts(result);
-      expect(statics).toContain('gauge-labels');
+      const host = document.createElement('div');
+      render(cardContent.generateBody(defaultConfig, defaultData), host);
+      expect(host.querySelector('.gauge-labels')).toBeTruthy();
     });
 
     test('should contain gauge-label class for individual labels', () => {
-      const result = cardContent.generateBody(defaultConfig, defaultData);
-      const { statics } = templateParts(result);
-      expect(statics).toContain('gauge-label');
+      const host = document.createElement('div');
+      render(cardContent.generateBody(defaultConfig, defaultData), host);
+      expect(host.querySelector('.gauge-label')).toBeTruthy();
     });
 
     test('should render min/max markers when different from cursor', () => {

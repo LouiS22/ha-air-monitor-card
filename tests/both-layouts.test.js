@@ -1,8 +1,8 @@
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 import { cardContent } from '../src/components/card-content.js';
 import { styles } from '../src/styles/styles.js';
 import { DEFAULT_DISPLAY } from '../src/configs/config.js';
@@ -448,6 +448,9 @@ const MOVES_NEITHER = {
     'It chooses which of the two bodies is called; it is not read inside either. So the ' +
     'card obeys it and no row can show it, which is the one honest way for an option to ' +
     'move neither layout.',
+  show_standard:
+    'It writes one line under all the rows, in card-base.ts, so both layouts have it and no ' +
+    'row can show it. `standards.test.js` checks the line.',
 };
 
 /**

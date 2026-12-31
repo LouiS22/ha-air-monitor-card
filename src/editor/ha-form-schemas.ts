@@ -1,5 +1,5 @@
 import type { HaFormSchema } from './types.js';
-import { translations } from '../locales/translations.js';
+import { AUTO_LANGUAGE, translations } from '../locales/translations.js';
 import { DEFAULT_COLORS } from '../configs/config.js';
 
 /** Resolves an editor label. Supplied by the editor, which knows the language. */
@@ -39,13 +39,14 @@ export const displaySchema = (t: Translate): HaFormSchema[] => [
   { name: 'show_units', label: t('show_units'), selector: { boolean: {} } },
   { name: 'gradient', label: t('gradient'), selector: { boolean: {} } },
   { name: 'blink', label: t('blink'), selector: { boolean: {} } },
+  { name: 'show_standard', label: t('show_standard'), selector: { boolean: {} } },
   { name: 'band_fill', label: t('band_fill'), selector: { boolean: {} } },
   {
     name: 'language',
     label: t('language'),
     selector: {
       select: {
-        options: LANGUAGE_OPTIONS,
+        options: [{ value: AUTO_LANGUAGE, label: t('language_auto') }, ...LANGUAGE_OPTIONS],
       },
     },
   },

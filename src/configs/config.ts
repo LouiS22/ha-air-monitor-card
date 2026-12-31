@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE } from '../locales/translations.js';
 import type { DisplayConfig, ColorConfig, SensorPreset, SensorsRegistry } from '../ha/types.js';
 
 export const DEFAULT_DISPLAY: DisplayConfig = {
@@ -10,7 +11,8 @@ export const DEFAULT_DISPLAY: DisplayConfig = {
   gradient: true,
   blink: false,
   band_fill: false,
-  language: 'en',
+  show_standard: true,
+  language: DEFAULT_LANGUAGE,
 };
 
 export const DEFAULT_COLORS: ColorConfig = {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 
 // PO decision 2026-08-15 (#5): `min` and `max` accept both forms, the type
 // decides at runtime, a number is a scale boundary (what the README has always

@@ -4,9 +4,9 @@ import { styles } from '../src/styles/styles.js';
 import { DEFAULT_DISPLAY } from '../src/configs/config.js';
 import { displaySchema } from '../src/editor/ha-form-schemas.js';
 import en from '../src/locales/en.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
-import { SensorMonitorCard } from '../../sensor-monitor/src/sensor-monitor-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
+import { SensorMonitorCard } from './helpers/sibling-cards.js';
 
 /**
  * The blink @rpirsc13 asked for on wilsto/air-quality-card#4, in April, as
@@ -72,11 +72,12 @@ const build = (Card, sensors, display = {}) => {
   };
   const clean = Object.fromEntries(
     Object.entries(sensors).map(([k, s]) => {
-      const { _state, ...rest } = s;
+      const rest = { ...s };
+      delete rest._state;
       return [k, rest];
     }),
   );
-  card.setConfig({ display: { blink: true, ...display }, sensors: clean });
+  card.setConfig({ display: { blink: true, language: 'en', ...display }, sensors: clean });
   return card.processData();
 };
 
@@ -180,7 +181,7 @@ describe('nobody who did not ask for motion gets any', () => {
   it('stays silent on the worst reading there is when the option is off', () => {
     const card = new AirQualityCard();
     card.hass = { states: { 'sensor.co': { state: '500', attributes: {} } }, entities: {} };
-    card.setConfig({ sensors: { co: { entity: 'sensor.co' } } });
+    card.setConfig({ display: { language: 'en' }, sensors: { co: { entity: 'sensor.co' } } });
     const d = card.processData().co_1;
     // the verdict is still delivered, it simply does not move
     expect(d.state).toBe(en.band['5']);

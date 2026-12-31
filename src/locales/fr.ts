@@ -17,6 +17,28 @@ export default {
     4: 'Mauvais',
     5: 'Très mauvais',
   },
+  // Zones of the Hungarian indoor guideline. The numbers are the bands they
+  // take the place of: best, middle, worst.
+  band_nngyk: {
+    1: 'Sous la valeur guide',
+    3: 'Au-dessus de la valeur guide',
+    5: 'Au-dessus du seuil d’intervention',
+  },
+  // Which scale is in force, written under the readings.
+  scale_note: {
+    hu_indoor: 'Échelle intérieure : recommandation hongroise (NNGYK)',
+    hu_outdoor: 'Échelle extérieure : indice hongrois',
+    eu_outdoor: 'Échelle extérieure : indice européen (AEE)',
+    who: 'Échelle intérieure et extérieure : OMS',
+  },
+  // Catégories de l'indice hongrois de qualité de l'air.
+  band_hu: {
+    1: 'Excellent',
+    2: 'Bon',
+    3: 'Moyen',
+    4: 'Mauvais',
+    5: 'Très mauvais',
+  },
   // Ce qu'un lecteur d'écran annonce à la place des chevrons.
   trend: {
     rising_1: 'en légère hausse',
@@ -48,9 +70,18 @@ export default {
       "Le capteur {name} n'a pas d'échelle, aucune mesure ne peut donc être jugée. Donnez-lui quatre {limits}, ou un {setpoint} avec un {step}. Notez que {min} et {max} ne font que dimensionner la barre, ce n'est pas une échelle.",
     unknown: 'inconnu',
   },
-  // Libelles de l'editeur. Il suit `hass.language` : celui qui configure n'est
-  // pas forcement celui qui regarde la carte.
+  // Libellés de l'éditeur. Il suit la langue de la carte, `display.language`.
   editor: {
+    sensors: 'Capteurs',
+    language_auto: 'Automatique (langue de Home Assistant)',
+    air_quality_standard: 'Échelle d’évaluation (intérieur / extérieur)',
+    standard: {
+      hu_indoor: 'INTÉRIEUR : recommandation hongroise (NNGYK)',
+      hu_outdoor: 'EXTÉRIEUR : indice hongrois',
+      eu_outdoor: 'EXTÉRIEUR : indice européen (AEE)',
+      who: 'INTÉRIEUR ET EXTÉRIEUR : OMS, indice américain pour l’AQI',
+    },
+    show_standard: 'Afficher l’échelle utilisée',
     attribute: 'Attribut',
     attribute_hint: "Laisser vide pour utiliser l'état",
     required: 'obligatoire',
@@ -194,6 +225,8 @@ export default {
     pm10: 'PM10',
     voc: 'VOC',
     tvoc: 'TVOC',
+    voc_index: 'Indice VOC',
+    nox_index: 'Indice NOx',
     formaldehyde: 'Formaldéhyde',
     radon: 'Radon',
     aqi: "Indice de qualité de l'air",

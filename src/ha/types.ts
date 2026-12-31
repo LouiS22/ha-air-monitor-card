@@ -44,6 +44,10 @@ export interface SensorPreset {
   step_low?: number;
   step_high?: number;
   limits?: number[];
+  /** Right end of the bar, for `limits` whose last band needs room to show. */
+  max?: number;
+  /** Table of the locales naming the five bands of `limits`. `band` when absent. */
+  bands?: string;
   direction?: 'lower_is_better' | 'higher_is_better';
   mode?: 'centric' | 'heatflow';
   /**
@@ -133,6 +137,9 @@ export interface DisplayConfig {
    * rather than this comment.
    */
   band_fill: boolean;
+  /** Name the scale in force, indoor or outdoor, under the readings. */
+  show_standard: boolean;
+  /** A shipped language code, or `auto` to follow Home Assistant. */
   language: string;
   name_font_size?: string;
   name_font_weight?: string;
@@ -165,7 +172,7 @@ export interface SensorUserConfig {
   attribute?: string;
   /** A status published for this measurement alone, shown next to it. */
   status_entity?: string;
-  /** Four explicit class boundaries. Replaces the setpoint/step computation. */
+  /** Four boundaries for five bands, or two for three zones. Replaces setpoint/step. */
   limits?: number[];
   /** Colour ramp direction when `limits` is used. Defaults to lower_is_better. */
   direction?: 'lower_is_better' | 'higher_is_better';
@@ -202,6 +209,8 @@ export interface CardConfig {
   status_entity?: string;
   /** One battery for the whole device, rather than one per measurement. */
   battery_entity?: string;
+  /** Published scale: `hu_indoor` (default), `hu_outdoor`, `eu_outdoor` or `who`. */
+  air_quality_standard?: string;
   display: DisplayConfig;
   colors: ColorConfig;
   sensors: Record<string, SensorUserConfig | SensorUserConfig[]>;
@@ -238,6 +247,10 @@ export interface SensorData {
   mdi_icon?: string;
   img_src?: string;
   value: number | null;
+  /** The entity gives no number: the row is grey and is in no band. */
+  no_reading?: boolean;
+  /** What to show in place of the missing number. */
+  missing_label?: string;
   entity: string;
   last_updated?: string;
   unit: string;
@@ -320,6 +333,12 @@ export interface TranslationSet {
   /** The language's own name, as its speakers write it. Drives the editor menu. */
   language: string;
   state: Record<string, string>;
+  /** Bands of a monotonic scale. English is used where a locale has none. */
+  band?: Record<string, string>;
+  /** Zones of the Hungarian indoor guideline: under it, above it, above the action value. */
+  band_nngyk?: Record<string, string>;
+  /** The names the Hungarian air quality index gives its own categories. */
+  band_hu?: Record<string, string>;
   sensor: SensorNames;
   time: Record<string, string>;
   time_plural: Record<string, string>;

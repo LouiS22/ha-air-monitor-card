@@ -5,32 +5,19 @@ import { colorsSchema, displaySchema, generalSchema } from '../src/editor/ha-for
 import { DEFAULT_COLORS } from '../src/configs/config.js';
 import en from '../src/locales/en.js';
 import fr from '../src/locales/fr.js';
+import hu from '../src/locales/hu.js';
 
 // The editor had no translation at all: every label was written in English in
 // the markup, while the card speaks seventeen languages. A Hungarian user read
 // their card in Hungarian and configured it in English.
-describe('the editor follows the Home Assistant language', () => {
-  it('translates a label into the language Home Assistant is set to', () => {
-    expect(editorText({ language: 'fr' }, 'setpoint')).toBe('Consigne');
-    expect(editorText({ language: 'en' }, 'setpoint')).toBe('Setpoint');
+describe('the editor speaks the language it is given', () => {
+  it('translates a label', () => {
+    expect(editorText('fr', 'setpoint')).toBe('Consigne');
+    expect(editorText('en', 'setpoint')).toBe('Setpoint');
   });
 
   it('falls back to English for a language that has no editor labels yet', () => {
-    // Catalan and Danish were contributed before this group existed
-    expect(editorText({ language: 'ca' }, 'setpoint')).toBe(en.editor.setpoint);
-    expect(editorText({ language: 'hu' }, 'colors')).toBe(en.editor.colors);
-  });
-
-  it('falls back to English when Home Assistant says nothing', () => {
-    expect(editorText(undefined, 'entity')).toBe('Entity');
-    expect(editorText({}, 'entity')).toBe('Entity');
-  });
-
-  it('reads the Home Assistant language, not the card display language', () => {
-    // the person configuring is not necessarily the person looking
-    expect(editorText({ language: 'fr', config: { display: { language: 'hu' } } }, 'colors')).toBe(
-      'Couleurs',
-    );
+    expect(editorText('ca', 'setpoint')).toBe(en.editor.setpoint);
   });
 });
 
@@ -43,6 +30,10 @@ describe('every editor label goes through the registry', () => {
   it('French defines no editor key English does not', () => {
     const extra = walk(fr.editor).filter(k => !walk(en.editor).includes(k));
     expect(extra).toEqual([]);
+  });
+
+  it('Hungarian, the default language, carries every one of them', () => {
+    expect(walk(hu.editor).sort()).toEqual(walk(en.editor).sort());
   });
 
   it('the three schemas ask for a translation of every label they show', () => {

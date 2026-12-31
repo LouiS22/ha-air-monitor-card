@@ -28,23 +28,22 @@ describe('AirQualityCard', () => {
     });
 
     test('should have IMAGE_BASE_URL', () => {
-      expect(AirQualityCard.IMAGE_BASE_URL).toContain('air-quality-card');
+      expect(AirQualityCard.IMAGE_BASE_URL).toContain('ha-air-monitor-card');
     });
   });
 
-  // `air-quality-card` is claimed by four cards on GitHub, so the card answers
-  // to a canonical name as well: existing configurations keep working, new ones
-  // get a name nobody disputes (wilsto/air-quality-card#3). Both names must
-  // render the same card, forever.
-  describe('dual element registration', () => {
-    test('the canonical and the legacy name are both registered', () => {
-      expect(customElements.get('air-monitor-card')).toBeDefined();
-      expect(customElements.get('air-quality-card')).toBeDefined();
+  // `air-quality-card` is defined by several other HACS cards. Registering it
+  // here, even as an alias, stops whichever of them loads second.
+  describe('element registration', () => {
+    test('only the undisputed name is registered', () => {
+      expect(customElements.get('air-monitor-card')).toBe(AirQualityCard);
+      expect(customElements.get('air-quality-card')).toBeUndefined();
     });
 
-    test('the legacy name renders the same card as the canonical one', () => {
-      const Legacy = customElements.get('air-quality-card');
-      expect(Object.getPrototypeOf(Legacy)).toBe(AirQualityCard);
+    test('the editor uses its own name too', async () => {
+      const editor = await AirQualityCard.getConfigElement();
+      expect(editor.localName).toBe('air-monitor-card-editor');
+      expect(customElements.get('air-quality-card-editor')).toBeUndefined();
     });
   });
 
@@ -69,7 +68,7 @@ describe('AirQualityCard', () => {
       card.setConfig(validConfig);
       const cfg = card.getConfig();
       expect(cfg.display.show_names).toBe(true);
-      expect(cfg.display.language).toBe('en');
+      expect(cfg.display.language).toBe('hu');
     });
 
     test('should override display defaults with user values', () => {

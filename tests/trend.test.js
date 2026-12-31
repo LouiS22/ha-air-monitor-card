@@ -7,7 +7,6 @@ import {
   MAX_TREND_CHEVRONS,
 } from '../src/trend.js';
 import { cardContent } from '../src/components/card-content.js';
-import en from '../src/locales/en.js';
 import { getTranslation, translations } from '../src/locales/translations.js';
 
 // The rise and fall indicator is @arketec's design, ported from

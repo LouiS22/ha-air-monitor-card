@@ -23,11 +23,24 @@
  * the eye, a translation key for a screen reader. A mark carried by a glyph
  * alone is not a mark for everyone.
  */
+import type { SensorPreset, SensorUserConfig } from './ha/types.js';
+
+/**
+ * Explicit boundaries: four for the five bands, or two for three zones, which
+ * is what a guideline value and an action value make.
+ */
+export function hasLimits(limits: unknown): limits is number[] {
+  return (
+    Array.isArray(limits) &&
+    (limits.length === 2 || limits.length === 4) &&
+    limits.every(l => Number.isFinite(Number(l)))
+  );
+}
 
 /**
  * Whether a sensor carries a reference its reading can be judged against.
  *
- * A scale is four explicit `limits`, or a setpoint from any of its three
+ * A scale is two or four explicit `limits`, or a setpoint from any of its three
  * sources: a tracking entity, the sensor's own key, the preset it inherits
  * from. Nothing else counts, and the two near-misses are worth naming because
  * both were measured on 2026-08-23 and both make the failure look *more*
@@ -57,8 +70,7 @@ export function hasScale(
   limits: number[] | null | undefined,
   ...setpoints: (number | string | null | undefined)[]
 ): boolean {
-  if (Array.isArray(limits) && limits.length === 4 && limits.every(l => Number.isFinite(Number(l))))
-    return true;
+  if (hasLimits(limits)) return true;
   return setpoints.some(s => s != null && s !== '' && Number.isFinite(Number(s)));
 }
 
@@ -125,4 +137,54 @@ export function overflowGlyph(overflow: ScaleOverflow | null | undefined): strin
  */
 export function overflowLabelKey(overflow: ScaleOverflow | null | undefined): string | null {
   return overflow ? `out_of_scale.${overflow}` : null;
+}
+
+/**
+ * The band width to use with a setpoint when nobody wrote one.
+ *
+ * A preset driven by `limits` has no step. Its second band is the closest
+ * thing it has to one, and without it the engine would fall back to 0.1, a
+ * scale on which every carbon dioxide reading is off the bar.
+ */
+export function defaultStep(preset: Partial<SensorPreset>): number | undefined {
+  if (preset.step != null) return preset.step;
+  return hasLimits(preset.limits) ? preset.limits[1] - preset.limits[0] : undefined;
+}
+
+/**
+ * Whether a sensor draws its scale from the limits of its preset, as opposed
+ * to limits or a setpoint the user wrote.
+ */
+export function inheritsLimits(
+  user: Partial<SensorUserConfig>,
+  preset: Partial<SensorPreset>,
+): boolean {
+  return hasLimits(preset.limits) && user.limits === undefined && user.setpoint == null;
+}
+
+/**
+ * A sensor's own options laid over its preset.
+ *
+ * Not a plain spread, because two options exclude others. `limits` win over a
+ * setpoint, so a preset's limits used to silence a `setpoint` the user wrote,
+ * without a word. And a preset's `step_low` would outlive a `step` meant to
+ * replace it. What the user wrote decides which scale is used.
+ */
+export function mergePreset<T extends Partial<SensorUserConfig>>(
+  preset: Partial<SensorPreset>,
+  user: T,
+): Partial<SensorPreset> & T {
+  const merged: Record<string, any> = { ...preset, ...user };
+  if (user.step != null) {
+    if (user.step_low == null) delete merged.step_low;
+    if (user.step_high == null) delete merged.step_high;
+  }
+  // The end of the preset's bar belongs to the preset's scale.
+  if (user.max == null && (user.limits !== undefined || user.setpoint != null)) delete merged.max;
+  if (preset.limits && user.limits === undefined && user.setpoint != null) {
+    delete merged.limits;
+    delete merged.direction;
+    merged.step ??= defaultStep(preset);
+  }
+  return merged as Partial<SensorPreset> & T;
 }

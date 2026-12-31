@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render } from 'lit';
 import { cardContent } from '../src/components/card-content.js';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 
 // Found by looking at the screen, not by unit tests. The card announced 20 ppm
 // of carbon monoxide as "Ideal", more than twice the WHO eight-hour guideline
@@ -21,7 +21,7 @@ const co = ppm => {
     },
     entities: {},
   };
-  card.setConfig({ sensors: { co: { entity: 'sensor.co' } } });
+  card.setConfig({ display: { language: 'en' }, sensors: { co: { entity: 'sensor.co' } } });
   return card.processData().co_1;
 };
 
@@ -33,7 +33,7 @@ const pool = (sensor, state) => {
     },
     entities: {},
   };
-  card.setConfig({ sensors: { pm25: sensor } });
+  card.setConfig({ display: { language: 'en' }, sensors: { pm25: sensor } });
   return card.processData().pm25_1;
 };
 
@@ -141,7 +141,7 @@ describe('the gradient reaches the page, in both layouts', () => {
       },
       entities: {},
     };
-    card.setConfig({ sensors: { co: { entity: 'sensor.co' } } });
+    card.setConfig({ display: { language: 'en' }, sensors: { co: { entity: 'sensor.co' } } });
     const data = card.processData().co_1;
     const host = document.createElement('div');
     render(generate(card.getConfig(), data), host);

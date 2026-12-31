@@ -9,11 +9,13 @@ export const AIR_QUALITY_SENSORS: SensorsRegistry = {
     mode: 'heatflow',
     category: 'comfort',
   },
+  // Humidity. The ideal band is 40 to 60 %, the range docs/sensors.md gives:
+  // below 30 % the air dries mucous membranes, above 60 % it favours mould.
   humidity: {
     name: 'Humidity',
     unit: '%',
-    setpoint: 45,
-    step: 5,
+    setpoint: 50,
+    step: 10,
     mode: 'centric',
     min_limit: 0,
     category: 'comfort',
@@ -263,6 +265,49 @@ export const AIR_QUALITY_SENSORS: SensorsRegistry = {
     min_limit: 0,
     category: 'gases',
   },
+  // Sensirion VOC Index (SGP4x, SEN5x, SEN6x). NOT A CONCENTRATION: 100 is the
+  // average of the last 24 hours in that very room, so it says "more than
+  // usual", never "this air is safe". That is also why it is not `voc`.
+  // https://sensirion.com/media/documents/02232963/6294E043/Info_Note_VOC_Index.pdf
+  //
+  // Sensirion publishes no bands. These are the ones Atmotube shows for the
+  // same index in its app:
+  //
+  //    200 points - taken as published: "Moderate" starts here.
+  //    250 points - taken as published: "Polluted" starts here.
+  //    350 points - taken as published: "Very Polluted" starts here.
+  //    400 points - taken as published: "Severely Polluted" starts here.
+  //
+  // https://support.atmotube.com/en/articles/10450324-sensor-thresholds
+  voc_index: {
+    name: 'VOC Index',
+    unit: '',
+    icon: 'mdi:air-filter',
+    limits: [200, 250, 350, 400],
+    max: 500,
+    direction: 'lower_is_better',
+    min_limit: 0,
+    category: 'gases',
+  },
+  // Sensirion NOx Index (SGP41, SEN55, SEN6x). Relative like the VOC Index, but
+  // 1 is the usual state and anything above it is an event. Same source.
+  //
+  //     50 points - taken as published: "Moderate" starts here.
+  //    100 points - taken as published: "Polluted" starts here.
+  //    300 points - taken as published: "Very Polluted" starts here.
+  //    350 points - taken as published: "Severely Polluted" starts here.
+  //
+  // https://support.atmotube.com/en/articles/10450324-sensor-thresholds
+  nox_index: {
+    name: 'NOx Index',
+    unit: '',
+    icon: 'mdi:molecule',
+    limits: [50, 100, 300, 350],
+    max: 500,
+    direction: 'lower_is_better',
+    min_limit: 0,
+    category: 'gases',
+  },
   // Formaldehyde. No authority publishes a graded indoor scale for it, so the
   // four bounds come from three documents, each for a different exposure.
   //
@@ -316,12 +361,23 @@ export const AIR_QUALITY_SENSORS: SensorsRegistry = {
     min_limit: 0,
     category: 'gases',
   },
+  // Air Quality Index, on the US EPA scale. Lower is better: a centric scale
+  // used to put the ideal at 50, so clean air at 10 read as a deviation.
+  //
+  //     51 AQI - taken as published: "Moderate" starts here, 0 to 50 is "Good".
+  //    101 AQI - taken as published: "Unhealthy for Sensitive Groups" starts here.
+  //    151 AQI - taken as published: "Unhealthy" starts here.
+  //    201 AQI - taken as published: "Very Unhealthy" starts here. The worst band
+  //              of this card also covers "Hazardous", from 301.
+  //
+  // https://www.airnow.gov/aqi/aqi-basics/
+  //
+  // Other national indexes use other numbers: give them their own `limits`.
   aqi: {
     name: 'Air Quality Index',
     unit: 'AQI',
-    setpoint: 50,
-    step: 25,
-    mode: 'centric',
+    limits: [51, 101, 151, 201],
+    direction: 'lower_is_better',
     min_limit: 0,
     category: 'particulates',
   },
@@ -333,12 +389,22 @@ export const AIR_QUALITY_SENSORS: SensorsRegistry = {
     mode: 'centric',
     category: 'environment',
   },
+  // Noise. Lower is better: a centric scale used to announce a quiet room as
+  // "Too Low". The figures are published, putting them on one scale is ours:
+  // WHO gives averages over hours or a single peak, a live reading is neither.
+  //
+  //     35 dB - taken as published: WHO, inside dwellings, 16-hour average.
+  //     45 dB - taken as published: WHO, single event inside a bedroom at night.
+  //     55 dB - taken as published: WHO, outdoor living areas, 16-hour average,
+  //             the level of serious annoyance.
+  //     65 dB - OURS. The level docs/sensors.md ties to cardiovascular effects.
+  //
+  // https://cpcb.nic.in/who-guidelines-for-noise-quality/
   noise: {
     name: 'Noise Level',
     unit: 'dB',
-    setpoint: 40,
-    step: 10,
-    mode: 'centric',
+    limits: [35, 45, 55, 65],
+    direction: 'lower_is_better',
     min_limit: 0,
     category: 'comfort',
   },

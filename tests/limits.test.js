@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 
 // PO decision 2026-08-15 (#7): a monotonic quantity is expressed with explicit
 // `limits` plus a reading direction, instead of bending `setpoint`.

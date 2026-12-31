@@ -10,7 +10,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['html', 'json', 'text'],
       reportsDirectory: 'test-results/coverage',
-      include: ['src/**/*.js'],
+      include: ['src/**/*.ts'],
     },
   },
 });

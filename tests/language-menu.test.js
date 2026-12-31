@@ -7,7 +7,9 @@ import { translations } from '../src/locales/translations.js';
 // zh-tw, silently falling back to English) while 6 translated ones were
 // unreachable (cs, he, hu, ro, ru, sv), including three community contributions.
 const menuOptions = () =>
-  displaySchema(k => k).find(f => f.name === 'language')?.selector?.select?.options ?? [];
+  (displaySchema(k => k).find(f => f.name === 'language')?.selector?.select?.options ?? []).filter(
+    o => o.value !== 'auto',
+  );
 
 describe('language menu is derived from the translations registry', () => {
   it('offers exactly the registered languages, no more, no fewer', () => {

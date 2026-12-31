@@ -231,31 +231,6 @@ export const styles = css`
     white-space: nowrap;
   }
 
-  .grid-container {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    padding: 0;
-    grid-template-rows: 15px;
-    line-height: 15px;
-    position: relative;
-    margin: 0px;
-  }
-
-  .grid-item {
-    padding: 7px 0;
-    margin: 0;
-  }
-
-  .grid-item-text-box {
-    font-size: 0.8em;
-    text-align: center;
-    font-weight: 700;
-  }
-
-  .item-row {
-    grid-row: 1;
-  }
-
   .cursor {
     text-align: center;
     justify-self: center;
@@ -401,11 +376,9 @@ export const styles = css`
     height: 24px;
   }
 
-  .gauge-scale {
-    display: flex;
-    justify-content: space-between;
-    margin: 0 10px;
-    font-size: 0.7em;
+  .scale-note {
+    padding: 8px 15px 0;
+    font-size: 0.75em;
     color: var(--secondary-text-color);
   }
 

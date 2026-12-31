@@ -1,11 +1,11 @@
 name: Bug report
-description: Something on the air-quality-card card does not work as documented.
+description: Something on the Air Monitor Card does not work as documented.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time. Before reporting, please check the [Troubleshooting](https://github.com/wilsto/air-quality-card#troubleshooting) section: the card not showing up, a warning instead of a reading, colours, Fahrenheit and decimals are answered there.
+        Thanks for taking the time. Before reporting, please check the [Troubleshooting](https://github.com/LouiS22/ha-air-monitor-card#troubleshooting) section: the card not showing up, a warning instead of a reading, colours, Fahrenheit and decimals are answered there.
   - type: textarea
     id: what_happened
     attributes:
@@ -24,7 +24,7 @@ body:
     id: card_version
     attributes:
       label: Card version
-      description: Shown in HACS, for example 2.24.0.
+      description: Shown in HACS, for example 0.1.0.
     validations:
       required: true
   - type: input
@@ -43,4 +43,4 @@ body:
     id: device
     attributes:
       label: Sensor device and integration
-      description: For example "Ondilo ICO, official integration".
+      description: For example "Airthings Wave Plus, Airthings BLE".

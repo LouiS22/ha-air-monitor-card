@@ -6,8 +6,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 // decorator runs at module evaluation the whole file dies with it, the card
 // does not merely fail to render.
 //
-// PO decision 2026-08-15: we do not rename, that would break every existing
-// config for a rare case. But the collision must not take the module down.
+// The disputed name is gone since 0.23.0. The guard stays: a name that is
+// already taken must not take the module down.
 // The codebase already guards `monitor-sensor-editor` this way.
 
 describe('card registration survives a name collision', () => {
@@ -17,13 +17,13 @@ describe('card registration survives a name collision', () => {
 
   it('importing the card does not throw when the name is already taken', async () => {
     class Squatter extends HTMLElement {}
-    if (!customElements.get('air-quality-card')) {
-      customElements.define('air-quality-card', Squatter);
+    if (!customElements.get('air-monitor-card')) {
+      customElements.define('air-monitor-card', Squatter);
     }
-    await expect(import('../../air-quality/src/air-quality-card.js')).resolves.toBeDefined();
+    await expect(import('../src/air-quality-card.js')).resolves.toBeDefined();
   });
 
   it('leaves the element that got there first in place', () => {
-    expect(customElements.get('air-quality-card')).toBeTruthy();
+    expect(customElements.get('air-monitor-card')).toBeTruthy();
   });
 });

@@ -76,6 +76,8 @@ export default {
     pm10: 'PM10',
     voc: 'VOC',
     tvoc: 'TVOC',
+    voc_index: 'VOC-Index',
+    nox_index: 'NOx-Index',
     formaldehyde: 'Formaldehyd',
     radon: 'Radon',
     aqi: 'Luftqualitätsindex',

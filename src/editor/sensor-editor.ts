@@ -2,6 +2,9 @@ import { LitElement, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { HomeAssistant, SensorsRegistry, SensorUserConfig } from '../ha/types.js';
 import { editorText } from './editor-i18n.js';
+import { DEFAULT_LANGUAGE, getTranslation } from '../locales/translations.js';
+import { defaultStep, hasLimits, inheritsLimits } from '../scale.js';
+import { editorStyles } from './editor-styles.js';
 
 /**
  * Entity domains offered by the pickers. Without them the availability picker
@@ -9,7 +12,6 @@ import { editorText } from './editor-i18n.js';
  */
 const NUMERIC = ['input_number', 'number', 'sensor'];
 const AVAILABILITY = ['binary_sensor', 'switch', 'input_boolean'];
-import { editorStyles } from './editor-styles.js';
 
 interface ExpandedState {
   [key: string]: boolean; // "type" or "type-index" → expanded
@@ -21,10 +23,22 @@ export class MonitorSensorEditor extends LitElement {
     {};
   @property({ attribute: false }) registry: SensorsRegistry = {};
   @property({ type: Boolean }) freeform = false;
+  /** A resolved locale code, handed down by the card editor. */
+  @property({ attribute: false }) language = DEFAULT_LANGUAGE;
+  /** Whose own names to prefer, see `MonitorCardBase.sensorName`. */
+  @property({ attribute: false }) cardType = '';
 
-  /** Editor labels follow the Home Assistant language, see editor-i18n. */
   private t(key: string): string {
-    return editorText(this.hass, key);
+    return editorText(this.language, key);
+  }
+
+  /** The preset's name as the card itself writes it. */
+  private _presetName(type: string): string {
+    for (const key of [`sensor.${this.cardType}.${type}`, `sensor.${type}`]) {
+      const name = getTranslation(this.language, key);
+      if (name !== key) return name;
+    }
+    return this.registry[type]?.name || type;
   }
 
   @state() private _expanded: ExpandedState = {};
@@ -97,8 +111,7 @@ export class MonitorSensorEditor extends LitElement {
   ): TemplateResult {
     const key = isArray ? `${type}-${index}` : type;
     const expanded = this._expanded[key] || false;
-    const preset = this.registry[type];
-    const displayName = preset?.name || type;
+    const displayName = this._presetName(type);
     const label = isArray ? `${displayName} #${index + 1}` : displayName;
 
     return html`
@@ -209,31 +222,56 @@ export class MonitorSensorEditor extends LitElement {
    * choice is now made explicitly and only the relevant fields are shown.
    */
   private _renderScale(type: string, config: SensorUserConfig, index: number): TemplateResult {
-    const usesLimits = Array.isArray(config.limits) && config.limits.length === 4;
     const preset = this.registry[type] || {};
+    // The limits in force: the user's own, or the preset's when nothing the
+    // user wrote replaces them. Same rule as the card, see `mergePreset`.
+    const limits = config.limits ?? (inheritsLimits(config, preset) ? preset.limits : undefined);
+    const usesLimits = hasLimits(limits);
     const inherited =
       preset.setpoint != null
         ? `${this.t('setpoint')} ${preset.setpoint} (${this.t('inherited')})`
         : this.t('scale_hint_setpoint');
 
+    /**
+     * One change, one event. Two calls in a row would both start from the
+     * same `this.sensors`, so the second would bring back what the first
+     * removed: that is how leaving the limits used to be undone on the spot.
+     */
     const setMode = (value: string) => {
+      const step = defaultStep(preset);
       if (value === 'limits') {
-        const base =
-          preset.limits && preset.limits.length === 4 ? [...preset.limits] : [0, 0, 0, 0];
-        this._updateField(type, index, 'limits', base);
+        const at = config.setpoint ?? preset.setpoint;
+        const below = config.step_low ?? config.step ?? preset.step_low ?? step;
+        const above = config.step_high ?? config.step ?? preset.step_high ?? step;
+        this._updateFields(type, index, {
+          limits:
+            preset.limits ??
+            (at != null && below != null && above != null
+              ? [at - 2 * below, at - below, at + above, at + 2 * above]
+              : [25, 50, 75, 100]),
+          setpoint: undefined,
+          step: undefined,
+          step_low: undefined,
+          step_high: undefined,
+        });
       } else {
-        this._updateField(type, index, 'limits', undefined);
-        this._updateField(type, index, 'direction', undefined);
+        this._updateFields(type, index, {
+          limits: undefined,
+          direction: undefined,
+          // A preset that has limits only gives the setpoint nothing to
+          // inherit, so it starts at the end of the preset's first band.
+          ...(preset.limits ? { setpoint: preset.limits[0], step } : {}),
+        });
       }
     };
 
     const limit = (slot: number) =>
       this._textField({
         label: this.t(`limit_${slot + 1}`),
-        value: config.limits?.[slot] != null ? String(config.limits[slot]) : '',
+        value: limits?.[slot] != null ? String(limits[slot]) : '',
         numeric: true,
         onChange: v => {
-          const next = [...(config.limits ?? [0, 0, 0, 0])];
+          const next = [...(limits ?? [0, 0, 0, 0])];
           next[slot] = Number(v);
           this._updateField(type, index, 'limits', next);
         },
@@ -261,7 +299,9 @@ export class MonitorSensorEditor extends LitElement {
         ${usesLimits
           ? html`
               <div class="sensor-field-row">${limit(0)}${limit(1)}</div>
-              <div class="sensor-field-row">${limit(2)}${limit(3)}</div>
+              ${limits.length === 4
+                ? html`<div class="sensor-field-row">${limit(2)}${limit(3)}</div>`
+                : nothing}
               <label class="text-field">
                 <span class="text-field-label">${this.t('direction')}</span>
                 <select
@@ -514,7 +554,7 @@ export class MonitorSensorEditor extends LitElement {
       .filter(([key]) => !this.sensors[key])
       .map(([key, preset]) => ({
         value: key,
-        label: preset.name,
+        label: this._presetName(key),
         category: preset.category || 'other',
       }));
 
@@ -569,8 +609,9 @@ export class MonitorSensorEditor extends LitElement {
             .filter(cat => grouped[cat]?.length > 0)
             .map(
               cat => html`
-                <option disabled>, ${this.t(`category.${cat}`)} ,</option>
-                ${grouped[cat].map(opt => html`<option value=${opt.value}>${opt.label}</option>`)}
+                <optgroup label=${this.t(`category.${cat}`)}>
+                  ${grouped[cat].map(opt => html`<option value=${opt.value}>${opt.label}</option>`)}
+                </optgroup>
               `,
             )}
         </select>
@@ -634,23 +675,25 @@ export class MonitorSensorEditor extends LitElement {
   }
 
   private _updateField(type: string, index: number, field: string, value: unknown): void {
-    const existing = this.sensors[type];
+    this._updateFields(type, index, { [field]: value });
+  }
 
-    if (Array.isArray(existing)) {
-      const arr = [...existing];
-      arr[index] = { ...arr[index], [field]: value };
-      // Clean undefined values
-      if (value === undefined || value === '') {
-        delete (arr[index] as unknown as Record<string, unknown>)[field];
-      }
-      this._fireSensorsChanged({ ...this.sensors, [type]: arr });
-    } else {
-      const updated = { ...existing, [field]: value } as SensorUserConfig;
-      if (value === undefined || value === '') {
-        delete (updated as unknown as Record<string, unknown>)[field];
-      }
-      this._fireSensorsChanged({ ...this.sensors, [type]: updated });
-    }
+  /** Applies several changes in one event. `undefined` or '' removes the field. */
+  private _updateFields(type: string, index: number, changes: Record<string, unknown>): void {
+    const apply = (config: SensorUserConfig): SensorUserConfig =>
+      Object.fromEntries(
+        Object.entries({ ...config, ...changes }).filter(
+          ([key, v]) => !(key in changes) || (v !== undefined && v !== ''),
+        ),
+      ) as unknown as SensorUserConfig;
+
+    const existing = this.sensors[type];
+    this._fireSensorsChanged({
+      ...this.sensors,
+      [type]: Array.isArray(existing)
+        ? existing.map((c, i) => (i === index ? apply(c) : c))
+        : apply(existing),
+    });
   }
 
   private _fireSensorsChanged(

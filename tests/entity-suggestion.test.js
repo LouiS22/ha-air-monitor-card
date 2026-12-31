@@ -1,13 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import '../../pool-monitor/src/pool-monitor-card.js';
-import '../../aquarium-monitor/src/aquarium-monitor-card.js';
-import '../../air-quality/src/air-quality-card.js';
+import '../src/air-quality-card.js';
 import { buildEntitySuggestion } from '../src/entity-suggestion.js';
-import { POOL_SENSORS } from '../../pool-monitor/src/sensors.js';
+import { POOL_SENSORS } from './helpers/sibling-cards.js';
 
-// The air quality card answers to two element names since wilsto/air-quality-card#3:
-// the disputed `air-quality-card`, kept for existing configurations, and this
-// canonical one, which is what the picker and the suggestion advertise.
 const AIR = 'air-monitor-card';
 
 // Home Assistant 2026.6 lets a custom card offer itself when the user picks an
@@ -16,8 +11,19 @@ const AIR = 'air-monitor-card';
 //
 // So these tests care as much about what is NOT suggested as about what is.
 
-const cards = () =>
-  Object.fromEntries((globalThis.window?.customCards ?? []).map(c => [c.type, c]));
+const pool = {
+  getEntitySuggestion: buildEntitySuggestion(
+    'pool-monitor-card',
+    POOL_SENSORS,
+    { ph: 'ph' },
+    ['orp', 'free_chlorine', 'cya'],
+  ),
+};
+
+const cards = () => ({
+  'pool-monitor-card': pool,
+  ...Object.fromEntries((globalThis.window?.customCards ?? []).map(c => [c.type, c])),
+});
 
 const suggest = (cardType, entityId, attributes = {}) => {
   const card = cards()[cardType];
@@ -25,9 +31,9 @@ const suggest = (cardType, entityId, attributes = {}) => {
   return card.getEntitySuggestion(hass, entityId);
 };
 
-describe('the three domain cards register a suggestion function', () => {
-  it('all three opt in', () => {
-    for (const t of ['pool-monitor-card', 'aquarium-monitor-card', AIR]) {
+describe('the card registers a suggestion function', () => {
+  it('it opts in', () => {
+    for (const t of ['pool-monitor-card', AIR]) {
       expect(typeof cards()[t]?.getEntitySuggestion, t).toBe('function');
     }
   });
@@ -40,12 +46,9 @@ describe('what Home Assistant already knows wins', () => {
     expect(s.config.sensors).toEqual({ co: { entity: 'sensor.hallway' } });
   });
 
-  it('a pH probe is offered by both the pool and the aquarium card', () => {
+  it('a pH probe is offered by its device class', () => {
     const attrs = { device_class: 'ph' };
     expect(suggest('pool-monitor-card', 'sensor.probe', attrs).config.sensors).toEqual({
-      ph: { entity: 'sensor.probe' },
-    });
-    expect(suggest('aquarium-monitor-card', 'sensor.probe', attrs).config.sensors).toEqual({
       ph: { entity: 'sensor.probe' },
     });
   });
@@ -91,9 +94,6 @@ describe('the measurements Home Assistant has no device class for', () => {
     expect(suggest('pool-monitor-card', 'sensor.pool_orp').config.sensors).toEqual({
       orp: { entity: 'sensor.pool_orp' },
     });
-    expect(suggest('aquarium-monitor-card', 'sensor.tank_ammonia').config.sensors).toEqual({
-      ammonia: { entity: 'sensor.tank_ammonia' },
-    });
   });
 
   it('matches a multi word preset', () => {
@@ -132,16 +132,16 @@ describe('the measurements Home Assistant has no device class for', () => {
 });
 
 describe('what no card claims', () => {
-  it('a plain temperature belongs to all four cards, so none offers itself', () => {
+  it('a plain temperature could belong to any card, so none offers itself', () => {
     const attrs = { device_class: 'temperature' };
-    for (const t of ['pool-monitor-card', 'aquarium-monitor-card', AIR]) {
+    for (const t of ['pool-monitor-card', AIR]) {
       expect(suggest(t, 'sensor.bedroom', attrs), t).toBeNull();
     }
   });
 
   it('a plain humidity reading likewise', () => {
     const attrs = { device_class: 'humidity' };
-    for (const t of ['pool-monitor-card', 'aquarium-monitor-card', AIR]) {
+    for (const t of ['pool-monitor-card', AIR]) {
       expect(suggest(t, 'sensor.bedroom', attrs), t).toBeNull();
     }
   });
@@ -164,7 +164,7 @@ describe('what no card claims', () => {
 
 describe('the suggested config is one the card can actually load', () => {
   it('round trips through setConfig without throwing', async () => {
-    const { PoolMonitorCard } = await import('../../pool-monitor/src/pool-monitor-card.js');
+    const { PoolMonitorCard } = await import('./helpers/sibling-cards.js');
     const s = suggest('pool-monitor-card', 'sensor.pool_orp');
     const card = new PoolMonitorCard();
     expect(() => card.setConfig({ ...s.config, type: undefined })).not.toThrow();

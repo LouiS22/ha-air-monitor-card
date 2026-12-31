@@ -46,7 +46,7 @@ const build = (key, value) => {
     },
     entities: {},
   };
-  card.setConfig({ sensors: { [key]: { entity } } });
+  card.setConfig({ air_quality_standard: 'who', display: { language: 'en' }, sensors: { [key]: { entity } } });
   return card.processData()[`${key}_1`];
 };
 

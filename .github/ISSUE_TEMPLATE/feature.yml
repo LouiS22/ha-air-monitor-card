@@ -1,5 +1,5 @@
 name: Feature request
-description: Something the air-quality-card card could do for you.
+description: Something the Air Monitor Card could do for you.
 labels: [enhancement]
 body:
   - type: textarea

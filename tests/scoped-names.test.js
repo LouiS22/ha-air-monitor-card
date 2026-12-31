@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render } from 'lit';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
-import { AirQualityCard } from '../../air-quality/src/air-quality-card.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
+import { AirQualityCard } from '../src/air-quality-card.js';
 
 // `pressure` exists on two cards and means two different things: the filter on
 // a pool, the weather on an air monitor. The names table is one flat list
@@ -69,7 +69,7 @@ describe('each card names the measurement the way it means it', () => {
 
 describe('nothing else moves', () => {
   it('a preset with no name of its own reads the common one', () => {
-    const card = build(AirQualityCard, { sensors: { temperature: { entity: 'sensor.baro' } } });
+    const card = build(AirQualityCard, { display: { language: 'en' }, sensors: { temperature: { entity: 'sensor.baro' } } });
     expect(card.processData().temperature_1.title).toBe('Temperature');
   });
 

@@ -1,28 +1,40 @@
 {
-  "name": "air-quality-card",
-  "version": "0.22.2",
+  "name": "ha-air-monitor-card",
+  "version": "0.1.0",
   "type": "module",
-  "description": "Air Quality Card for Home Assistant",
-  "main": "dist/air-quality-card.js",
+  "description": "Air Monitor Card for Home Assistant",
+  "main": "dist/ha-air-monitor-card.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LouiS22/ha-air-monitor-card.git"
+  },
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c --watch",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "lint": "eslint \"src/**/*.js\"",
-    "lint:fix": "eslint \"src/**/*.js\" --fix"
+    "lint": "eslint src tests",
+    "lint:fix": "eslint src tests --fix"
   },
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^9.20.0",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-replace": "^6.0.2",
     "@rollup/plugin-terser": "^0.4.4",
-    "@vitest/coverage-v8": "^4.0.0",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "@vitest/coverage-v8": "^5.0.0",
     "eslint": "^9.20.0",
+    "globals": "^16.0.0",
+    "home-assistant-js-websocket": "^9.4.0",
     "jsdom": "^26.0.0",
     "lit": "^3.3.0",
     "rollup": "^4.34.0",
-    "vitest": "^4.0.0"
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.24.0",
+    "vitest": "^5.0.0"
   }
 }

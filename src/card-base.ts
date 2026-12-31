@@ -1,11 +1,11 @@
 import { LitElement, html, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
-import { getTranslation, formatTranslation } from './locales/translations.js';
+import { getTranslation, formatTranslation, resolveLanguage } from './locales/translations.js';
 import { styles } from './styles/styles.js';
 import { cardContent } from './components/card-content.js';
 import { getDisplayConfig, getColorConfig, getSensorConfig } from './configs/config.js';
 import { computeTrend, trendLabelKey } from './trend.js';
-import { hasScale, outOfScale, overflowLabelKey } from './scale.js';
+import { defaultStep, hasLimits, hasScale, mergePreset, outOfScale, overflowLabelKey } from './scale.js';
 import { sensorInUnit } from './temperature-unit.js';
 import type {
   HomeAssistant,
@@ -25,6 +25,24 @@ export class MonitorCardBase extends LitElement {
   static IMAGE_BASE_URL = '';
 
   static styles = styles;
+
+  /**
+   * The presets in force for a configuration. A card whose presets depend on
+   * an option overrides this; the engine and the editor both read it.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static registryFor(config?: Partial<CardConfig>): SensorsRegistry {
+    return this.SENSORS;
+  }
+
+  /** A line under the readings naming the scale they are judged on. */
+  protected get scaleNote(): string {
+    return '';
+  }
+
+  private get registry(): SensorsRegistry {
+    return (this.constructor as typeof MonitorCardBase).registryFor(this.config) || {};
+  }
 
   render(): TemplateResult {
     const config = this.getConfig();
@@ -84,6 +102,7 @@ export class MonitorCardBase extends LitElement {
           }
           return generateContent(config, sensorData);
         })}
+        ${this.scaleNote ? html`<div class="scale-note">${this.scaleNote}</div>` : ''}
       </div></ha-card
     >`;
   }
@@ -123,11 +142,30 @@ export class MonitorCardBase extends LitElement {
         // than in calculateData, because setConfig has already merged the
         // preset into the sensor and only this side can still tell the two
         // apart. See temperature-unit.ts.
-        const sensor = sensorInUnit(
+        const preset = this.registry[sensorType];
+        let sensor = sensorInUnit(
           configured,
-          (this.constructor as typeof MonitorCardBase).SENSORS?.[sensorType],
+          preset,
           (this.hass?.states?.[configured.entity]?.attributes as any)?.unit_of_measurement,
         );
+
+        // A setpoint read from an entity replaces the preset's limits, as a
+        // written one does in mergePreset. Decided here because only here is
+        // it known whether that entity has a value; until it does, the preset
+        // keeps judging the reading.
+        if (
+          preset?.limits &&
+          sensor.limits === preset.limits &&
+          this.resolveEntityNumber(sensor.setpoint_entity) != null
+        ) {
+          sensor = {
+            ...sensor,
+            limits: undefined,
+            direction: undefined,
+            max: sensor.max === preset.max ? undefined : sensor.max,
+            step: sensor.step ?? defaultStep(preset),
+          };
+        }
 
         data[sensorKey] = this.calculateData(
           sensorType,
@@ -154,6 +192,7 @@ export class MonitorCardBase extends LitElement {
           sensor.limits,
           sensor.direction,
           sensor.attribute,
+          sensor.limits === preset?.limits ? preset?.bands : undefined,
         );
 
         if (sensor.availability_entity) {
@@ -216,7 +255,7 @@ export class MonitorCardBase extends LitElement {
   }
 
   getTranslatedText(key: string, values?: Record<string, string | number>): string {
-    const lang = this.config?.display.language || 'en';
+    const lang = resolveLanguage(this.config?.display.language, this.hass);
     const translation = getTranslation(lang, key);
     return formatTranslation(translation, values);
   }
@@ -283,11 +322,11 @@ export class MonitorCardBase extends LitElement {
     limits?: number[] | undefined,
     direction?: 'lower_is_better' | 'higher_is_better' | undefined,
     attribute?: string | undefined,
+    bands: string = 'band',
   ): SensorData {
     const newData: any = {};
     const config = this.getConfig();
-    const sensorsRegistry = (this.constructor as typeof MonitorCardBase).SENSORS || {};
-    const defaultConfig = getSensorConfig(name, sensorsRegistry);
+    const defaultConfig = getSensorConfig(name, this.registry);
     const imageBaseUrl = (this.constructor as typeof MonitorCardBase).IMAGE_BASE_URL || '';
 
     newData.name = name;
@@ -384,6 +423,8 @@ export class MonitorCardBase extends LitElement {
       // nothing readable leaves, and the row renders a comma for it; an
       // `override` was asked for by name, so it shows the name it was given.
       newData.value = overrideText ? overrideText : null;
+      newData.no_reading = true;
+      newData.missing_label = this.missingLabel(entityState);
       newData.state = '';
       // Stated rather than left absent. A reading that is not a number is in
       // no band, so it cannot be in the worst one, and the two layouts read
@@ -494,17 +535,17 @@ export class MonitorCardBase extends LitElement {
     const sp_step_low: number =
       step_low != null
         ? parseFloat(String(step_low))
-        : defaultConfig.step_low != null
+        : setpoint_step == null && defaultConfig.step_low != null
           ? parseFloat(String(defaultConfig.step_low))
           : sp_step;
     const sp_step_high: number =
       step_high != null
         ? parseFloat(String(step_high))
-        : defaultConfig.step_high != null
+        : setpoint_step == null && defaultConfig.step_high != null
           ? parseFloat(String(defaultConfig.step_high))
           : sp_step;
 
-    const useLimits = Array.isArray(limits) && limits.length === 4;
+    const useLimits = hasLimits(limits);
     const resolvedLimits = (limits || []).map(Number);
 
     // Decimals follow whatever actually drives the scale: the limits when they
@@ -533,29 +574,22 @@ export class MonitorCardBase extends LitElement {
     // (wilsto/air-quality-card#4): reuse the existing five-class mechanism and
     // only change how the five numbers are filled, rather than adding a
     // parallel rendering path.
-    const sp_minus_2 = useLimits
-      ? Math.max(minLimitVal, boundMin != null ? boundMin : 0)
-      : Math.max(minLimitVal, sp_val - 2 * sp_step_low);
-    const sp_minus_1 = useLimits
-      ? Math.max(minLimitVal, resolvedLimits[0])
-      : Math.max(minLimitVal, sp_val - sp_step_low);
-    const sp_0 = useLimits
-      ? Math.max(minLimitVal, resolvedLimits[1])
-      : Math.max(minLimitVal, sp_val);
-    const sp_plus_1 = useLimits
-      ? Math.max(minLimitVal, resolvedLimits[2])
-      : Math.max(minLimitVal, sp_val + sp_step_high);
-    const sp_plus_2 = useLimits
-      ? Math.max(minLimitVal, resolvedLimits[3])
-      : Math.max(minLimitVal, sp_val + 2 * sp_step_high);
+    //
+    // Two limits make three zones instead of five bands: the list is shorter
+    // and everything below follows its length.
+    const boundaries = (
+      useLimits
+        ? [boundMin != null ? boundMin : 0, ...resolvedLimits]
+        : [
+            sp_val - 2 * sp_step_low,
+            sp_val - sp_step_low,
+            sp_val,
+            sp_val + sp_step_high,
+            sp_val + 2 * sp_step_high,
+          ]
+    ).map(v => Math.max(minLimitVal, v));
 
-    newData.setpoint_class = [
-      sp_minus_2.toFixed(countDecimals),
-      sp_minus_1.toFixed(countDecimals),
-      sp_0.toFixed(countDecimals),
-      sp_plus_1.toFixed(countDecimals),
-      sp_plus_2.toFixed(countDecimals),
-    ];
+    newData.setpoint_class = boundaries.map(v => v.toFixed(countDecimals));
 
     newData.separator = config.display.show_labels ? '-' : '';
     newData.color = 'transparent';
@@ -603,21 +637,20 @@ export class MonitorCardBase extends LitElement {
       // middle band is by construction the ideal. On a monotonic scale the
       // middle band is already an exceedance: CO at 20 ppm was announced as
       // "Ideal", more than twice the WHO eight-hour guideline.
-      monotonicRamp = [
-        config.colors.normal,
-        config.colors.fair,
-        config.colors.low,
-        config.colors.warn,
-        config.colors.hazardous,
-      ];
-      const labels = ['band.1', 'band.2', 'band.3', 'band.4', 'band.5'];
+      //
+      // Three zones are green, yellow and red, and take the good, middle and
+      // worst names, so `5` is the worst one on either scale.
+      const { normal, fair, low, warn, hazardous } = config.colors;
+      const threeZones = resolvedLimits.length === 2;
+      monotonicRamp = threeZones ? [normal, low, warn] : [normal, fair, low, warn, hazardous];
+      const labels = (threeZones ? [1, 3, 5] : [1, 2, 3, 4, 5]).map(n => `${bands}.${n}`);
       if (direction === 'higher_is_better') {
         monotonicRamp.reverse();
         labels.reverse();
       }
       const v = Number(newData.value);
-      const band = [1, 2, 3, 4].findIndex(i => v < Number(newData.setpoint_class[i]));
-      const idx = band === -1 ? 4 : band;
+      const band = resolvedLimits.findIndex((_, i) => v < Number(newData.setpoint_class[i + 1]));
+      const idx = band === -1 ? resolvedLimits.length : band;
       newData.color = monotonicRamp[idx];
       newData.state = config.display.show_labels ? this.getTranslatedText(labels[idx]) : '';
       // Read off `labels`, not off `idx`. The two arrays are reversed together
@@ -625,7 +658,7 @@ export class MonitorCardBase extends LitElement {
       // keeping its name: `idx === 4` would have blinked on perfectly good
       // water every time a pool ORP sensor was configured. `band.5` is the
       // hazardous end of the ramp in both directions, by construction.
-      worstBand = labels[idx] === 'band.5';
+      worstBand = labels[idx] === `${bands}.5`;
     } else if (mode === 'heatflow') {
       if (Number(newData.value) < Number(newData.setpoint_class[1])) {
         newData.state = config.display.show_labels ? this.getTranslatedText('state.1') : '';
@@ -702,9 +735,9 @@ export class MonitorCardBase extends LitElement {
     // range from an absent setpoint gave a zero-width bar and stacked all five
     // labels on top of each other at 100%. Every earlier test passed min and max
     // explicitly, so none of them saw it; it took looking at the rendered card.
-    const barLeft = boundMin != null ? boundMin : useLimits ? sp_minus_2 : sp_val - 3 * sp_step_low;
+    const barLeft = boundMin != null ? boundMin : useLimits ? boundaries[0] : sp_val - 3 * sp_step_low;
     const barRight =
-      boundMax != null ? boundMax : useLimits ? sp_plus_2 : sp_val + 3 * sp_step_high;
+      boundMax != null ? boundMax : useLimits ? boundaries[boundaries.length - 1] : sp_val + 3 * sp_step_high;
     const barWidth = barRight - barLeft;
     newData.bar_min = barLeft;
     newData.bar_max = barRight;
@@ -727,22 +760,20 @@ export class MonitorCardBase extends LitElement {
     newData.out_of_scale = overflow;
     const overflowKey = overflowLabelKey(overflow);
     newData.out_of_scale_label = overflowKey ? this.getTranslatedText(overflowKey) : '';
-    newData.side_align = newData.value > sp_val ? 'right' : 'left';
-    newData.pct_cursor = newData.value > sp_val ? 100 - ratio * 100 : ratio * 100;
-    newData.pct_state_step = newData.value > sp_val ? 100 - ratio * 100 + 1 : ratio * 100 + 1;
+    // Which side the reading hangs on: away from the ideal on a scale that has
+    // one, away from the nearer end on `limits`, so a long name of a band does
+    // not slide over its own cursor in the compact layout.
+    const fromRight = useLimits ? ratio > 0.5 : newData.value > sp_val;
+    newData.side_align = fromRight ? 'right' : 'left';
+    newData.pct_cursor = fromRight ? 100 - ratio * 100 : ratio * 100;
+    newData.pct_state_step = fromRight ? 100 - ratio * 100 + 1 : ratio * 100 + 1;
     const ratioMinVal = toRatio(newData.min_value) * 100;
     const ratioMaxVal = toRatio(newData.max_value) * 100;
-    newData.pct_min = newData.value > sp_val ? 100 - ratioMinVal : ratioMinVal;
-    newData.pct_max = newData.value > sp_val ? 100 - ratioMaxVal : ratioMaxVal;
+    newData.pct_min = fromRight ? 100 - ratioMinVal : ratioMinVal;
+    newData.pct_max = fromRight ? 100 - ratioMaxVal : ratioMaxVal;
 
     // Label positions: same formula applied to each label value
-    newData.label_positions = [
-      toRatio(sp_minus_2) * 100,
-      toRatio(sp_minus_1) * 100,
-      toRatio(sp_0) * 100,
-      toRatio(sp_plus_1) * 100,
-      toRatio(sp_plus_2) * 100,
-    ];
+    newData.label_positions = boundaries.map(v => toRatio(v) * 100);
 
     // A monotonic bar changes colour ON its thresholds, not around them. Each
     // band is painted flat from its own limit to the next, so the boundary the
@@ -773,6 +804,15 @@ export class MonitorCardBase extends LitElement {
     }
 
     return newData;
+  }
+
+  /**
+   * What stands where the number would be. Home Assistant already translates
+   * `unavailable` and `unknown`, so its word is used when it has one.
+   */
+  missingLabel(entityState: any): string {
+    const missing = ['unavailable', 'unknown'].includes(entityState?.state);
+    return (missing && this.hass?.formatEntityState?.(entityState)) || '–';
   }
 
   countDecimals(number: number | undefined | null): number {
@@ -989,7 +1029,7 @@ export class MonitorCardBase extends LitElement {
   }
 
   setConfig(config: any): void {
-    const sensorsRegistry = (this.constructor as typeof MonitorCardBase).SENSORS || {};
+    const sensorsRegistry = (this.constructor as typeof MonitorCardBase).registryFor(config) || {};
     const supportedSensors = Object.keys(sensorsRegistry);
 
     const defaultConfig = {
@@ -1024,8 +1064,7 @@ export class MonitorCardBase extends LitElement {
       }
 
       const mergedSensorArray = sensorArray.map((sensor: any) => ({
-        ...defaultSensorConfig,
-        ...sensor,
+        ...mergePreset(defaultSensorConfig, sensor),
         nameDefinedByUser: !!sensor.name,
       }));
 

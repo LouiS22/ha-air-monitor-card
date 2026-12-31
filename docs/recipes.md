@@ -12,7 +12,7 @@ release of the card to work.
 ## Reading the card's own bands from an automation
 
 The card colours a reading and names its band on screen, and that name never
-leaves the browser. These sensors put the same name in an entity state, so an
+leaves the browser. These sensors put its English name in an entity state, so an
 automation can trigger on it:
 
 ```yaml
@@ -56,11 +56,9 @@ Sources the registry cites for these bounds: <https://www.ncbi.nlm.nih.gov/books
 
 | Reading, in ppm | Band |
 | --- | --- |
-| below 500 | Good |
-| 500 to 800 | Fair |
-| 800 to 1000 | Moderate |
-| 1000 to 2000 | Poor |
-| 2000 and above | Very Poor |
+| below 1200 | Within guideline |
+| 1200 to 1500 | Above guideline |
+| 1500 and above | Above action level |
 
 ```yaml
 template:
@@ -69,21 +67,19 @@ template:
         unique_id: co2_band
         state: >
           {% set v = states('sensor.YOUR_CO2') | float(0) %}
-          {{ 'Good' if v < 500 else 'Fair' if v < 800 else 'Moderate' if v < 1000 else 'Poor' if v < 2000 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 1200 else 'Above guideline' if v < 1500 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_CO2') | is_number }}"
 ```
 
-Not every bound here is a published figure: the registry marks `OURS` the ones it deduced. It cites, alongside them: <https://education.gouv.fr/media/91520/download>, <https://www.airthings.com/en/contaminants/what-is-carbon-dioxide>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### PM1 (`pm1`)
 
 | Reading, in µg/m³ | Band |
 | --- | --- |
-| below 15 | Good |
-| 15 to 37.5 | Fair |
-| 37.5 to 50 | Moderate |
-| 50 to 75 | Poor |
-| 75 and above | Very Poor |
+| below 10 | Within guideline |
+| 10 to 37.5 | Above guideline |
+| 37.5 and above | Above action level |
 
 ```yaml
 template:
@@ -92,21 +88,19 @@ template:
         unique_id: pm1_band
         state: >
           {% set v = states('sensor.YOUR_PM1') | float(0) %}
-          {{ 'Good' if v < 15 else 'Fair' if v < 37.5 else 'Moderate' if v < 50 else 'Poor' if v < 75 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 10 else 'Above guideline' if v < 37.5 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_PM1') | is_number }}"
 ```
 
-Not every bound here is a published figure: the registry marks `OURS` the ones it deduced. It cites, alongside them: <https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab24/>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### PM2.5 (`pm25`)
 
 | Reading, in µg/m³ | Band |
 | --- | --- |
-| below 15 | Good |
-| 15 to 37.5 | Fair |
-| 37.5 to 50 | Moderate |
-| 50 to 75 | Poor |
-| 75 and above | Very Poor |
+| below 10 | Within guideline |
+| 10 to 37.5 | Above guideline |
+| 37.5 and above | Above action level |
 
 ```yaml
 template:
@@ -115,21 +109,19 @@ template:
         unique_id: pm25_band
         state: >
           {% set v = states('sensor.YOUR_PM25') | float(0) %}
-          {{ 'Good' if v < 15 else 'Fair' if v < 37.5 else 'Moderate' if v < 50 else 'Poor' if v < 75 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 10 else 'Above guideline' if v < 37.5 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_PM25') | is_number }}"
 ```
 
-Sources the registry cites for these bounds: <https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab24/>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### PM4 (`pm4`)
 
 | Reading, in µg/m³ | Band |
 | --- | --- |
-| below 15 | Good |
-| 15 to 37.5 | Fair |
-| 37.5 to 50 | Moderate |
-| 50 to 75 | Poor |
-| 75 and above | Very Poor |
+| below 10 | Within guideline |
+| 10 to 37.5 | Above guideline |
+| 37.5 and above | Above action level |
 
 ```yaml
 template:
@@ -138,21 +130,19 @@ template:
         unique_id: pm4_band
         state: >
           {% set v = states('sensor.YOUR_PM4') | float(0) %}
-          {{ 'Good' if v < 15 else 'Fair' if v < 37.5 else 'Moderate' if v < 50 else 'Poor' if v < 75 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 10 else 'Above guideline' if v < 37.5 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_PM4') | is_number }}"
 ```
 
-Not every bound here is a published figure: the registry marks `OURS` the ones it deduced. It cites, alongside them: <https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab24/>, <https://www.osha.gov/annotated-pels/table-z-1>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### PM10 (`pm10`)
 
 | Reading, in µg/m³ | Band |
 | --- | --- |
-| below 45 | Good |
-| 45 to 75 | Fair |
-| 75 to 100 | Moderate |
-| 100 to 150 | Poor |
-| 150 and above | Very Poor |
+| below 20 | Within guideline |
+| 20 to 75 | Above guideline |
+| 75 and above | Above action level |
 
 ```yaml
 template:
@@ -161,11 +151,11 @@ template:
         unique_id: pm10_band
         state: >
           {% set v = states('sensor.YOUR_PM10') | float(0) %}
-          {{ 'Good' if v < 45 else 'Fair' if v < 75 else 'Moderate' if v < 100 else 'Poor' if v < 150 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 20 else 'Above guideline' if v < 75 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_PM10') | is_number }}"
 ```
 
-Sources the registry cites for these bounds: <https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab24/>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### VOC (`voc`)
 
@@ -217,11 +207,9 @@ Sources the registry cites for these bounds: <https://www.umweltbundesamt.de/sys
 
 | Reading, in µg/m³ | Band |
 | --- | --- |
-| below 10 | Good |
-| 10 to 30 | Fair |
-| 30 to 50 | Moderate |
-| 50 to 100 | Poor |
-| 100 and above | Very Poor |
+| below 30 | Within guideline |
+| 30 to 100 | Above guideline |
+| 100 and above | Above action level |
 
 ```yaml
 template:
@@ -230,11 +218,11 @@ template:
         unique_id: formaldehyde_band
         state: >
           {% set v = states('sensor.YOUR_FORMALDEHYDE') | float(0) %}
-          {{ 'Good' if v < 10 else 'Fair' if v < 30 else 'Moderate' if v < 50 else 'Poor' if v < 100 else 'Very Poor' }}
+          {{ 'Within guideline' if v < 30 else 'Above guideline' if v < 100 else 'Above action level' }}
         availability: "{{ states('sensor.YOUR_FORMALDEHYDE') | is_number }}"
 ```
 
-Sources the registry cites for these bounds: <https://aida.ineris.fr/reglementation/decret-ndeg-2011-1727-021211-relatif-valeurs-guides-lair-interieur-formaldehyde>, <https://airly.org/en/acceptable-levels-of-formaldehyde-in-air-how-to-test-it>, <https://www.ncbi.nlm.nih.gov/books/NBK138711/>.
+Hungarian indoor guideline (NNGYK), the default of `air_quality_standard`. For another scale, use its boundaries from the [README](../README.md#indoor-and-outdoor-scales).
 
 ### Radon (`radon`)
 
@@ -259,7 +247,94 @@ template:
 
 Not every bound here is a published figure: the registry marks `OURS` the ones it deduced. It cites, alongside them: <https://www.airthings.com/resources/radon-levels>, <https://www.who.int/news-room/fact-sheets/detail/radon-and-health>.
 
----
+### Air Quality Index (`aqi`)
 
-*Generated by `scripts/generate-recipes.js`. Edits made here are lost at the
-next publish: change the registry, or the recipe in that file.*
+| Reading, in AQI | Band |
+| --- | --- |
+| below 51 | Good |
+| 51 to 101 | Fair |
+| 101 to 151 | Moderate |
+| 151 to 201 | Poor |
+| 201 and above | Very Poor |
+
+```yaml
+template:
+  - sensor:
+      - name: "Air Quality Index band"
+        unique_id: aqi_band
+        state: >
+          {% set v = states('sensor.YOUR_AQI') | float(0) %}
+          {{ 'Good' if v < 51 else 'Fair' if v < 101 else 'Moderate' if v < 151 else 'Poor' if v < 201 else 'Very Poor' }}
+        availability: "{{ states('sensor.YOUR_AQI') | is_number }}"
+```
+
+Source: <https://www.airnow.gov/aqi/aqi-basics/>.
+
+### Noise Level (`noise`)
+
+| Reading, in dB | Band |
+| --- | --- |
+| below 35 | Good |
+| 35 to 45 | Fair |
+| 45 to 55 | Moderate |
+| 55 to 65 | Poor |
+| 65 and above | Very Poor |
+
+```yaml
+template:
+  - sensor:
+      - name: "Noise Level band"
+        unique_id: noise_band
+        state: >
+          {% set v = states('sensor.YOUR_NOISE') | float(0) %}
+          {{ 'Good' if v < 35 else 'Fair' if v < 45 else 'Moderate' if v < 55 else 'Poor' if v < 65 else 'Very Poor' }}
+        availability: "{{ states('sensor.YOUR_NOISE') | is_number }}"
+```
+
+The 65 dB bound is ours. Source of the others: <https://cpcb.nic.in/who-guidelines-for-noise-quality/>.
+
+### VOC Index (`voc_index`)
+
+| Reading, index | Band |
+| --- | --- |
+| below 200 | Good |
+| 200 to 250 | Fair |
+| 250 to 350 | Moderate |
+| 350 to 400 | Poor |
+| 400 and above | Very Poor |
+
+```yaml
+template:
+  - sensor:
+      - name: "VOC Index band"
+        unique_id: voc_index_band
+        state: >
+          {% set v = states('sensor.YOUR_VOC_INDEX') | float(0) %}
+          {{ 'Good' if v < 200 else 'Fair' if v < 250 else 'Moderate' if v < 350 else 'Poor' if v < 400 else 'Very Poor' }}
+        availability: "{{ states('sensor.YOUR_VOC_INDEX') | is_number }}"
+```
+
+Sensirion publishes no bands for its index, these are the ones Atmotube uses: <https://support.atmotube.com/en/articles/10450324-sensor-thresholds>.
+
+### NOx Index (`nox_index`)
+
+| Reading, index | Band |
+| --- | --- |
+| below 50 | Good |
+| 50 to 100 | Fair |
+| 100 to 300 | Moderate |
+| 300 to 350 | Poor |
+| 350 and above | Very Poor |
+
+```yaml
+template:
+  - sensor:
+      - name: "NOx Index band"
+        unique_id: nox_index_band
+        state: >
+          {% set v = states('sensor.YOUR_NOX_INDEX') | float(0) %}
+          {{ 'Good' if v < 50 else 'Fair' if v < 100 else 'Moderate' if v < 300 else 'Poor' if v < 350 else 'Very Poor' }}
+        availability: "{{ states('sensor.YOUR_NOX_INDEX') | is_number }}"
+```
+
+Sensirion publishes no bands for its index, these are the ones Atmotube uses: <https://support.atmotube.com/en/articles/10450324-sensor-thresholds>.

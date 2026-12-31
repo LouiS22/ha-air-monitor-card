@@ -3,8 +3,8 @@ import { render } from 'lit';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hasScale } from '../src/scale.js';
-import { SensorMonitorCard } from '../../sensor-monitor/src/sensor-monitor-card.js';
-import { PoolMonitorCard } from '../../pool-monitor/src/pool-monitor-card.js';
+import { SensorMonitorCard } from './helpers/sibling-cards.js';
+import { PoolMonitorCard } from './helpers/sibling-cards.js';
 
 /**
  * A sensor with no scale used to be its own reference (#98).
@@ -46,7 +46,7 @@ const STATES = value => ({
 function generic(sensor, value = 12) {
   const card = new SensorMonitorCard();
   card.hass = { states: STATES(value), entities: {} };
-  card.setConfig({ sensors: { pm25: { entity: 'sensor.x', ...sensor } } });
+  card.setConfig({ display: { language: 'en' }, sensors: { pm25: { entity: 'sensor.x', ...sensor } } });
   return card.processData().pm25_1;
 }
 
@@ -132,7 +132,7 @@ describe('a real scale is untouched', () => {
   it('a preset carries its own scale, so preset cards are unaffected', () => {
     const card = new PoolMonitorCard();
     card.hass = { states: STATES(12), entities: {} };
-    card.setConfig({ sensors: { ph: { entity: 'sensor.ph' } } });
+    card.setConfig({ display: { language: 'en' }, sensors: { ph: { entity: 'sensor.ph' } } });
     const d = card.processData().ph_1;
     expect(d.no_scale).toBeUndefined();
     expect(d.state).toBeTruthy();
@@ -147,7 +147,7 @@ describe('both layouts refuse, and neither shows a bar', () => {
     const card = new SensorMonitorCard();
     card.hass = { states: STATES(500), entities: {} };
     card.setConfig({
-      display: { compact },
+      display: { compact, language: 'en' },
       sensors: { pm25: { entity: 'sensor.x', name: 'Fine particles', unit: 'ug/m3' } },
     });
     const host = document.createElement('div');
@@ -185,10 +185,10 @@ describe('both layouts refuse, and neither shows a bar', () => {
   // chosen yet. Moving it into card-content.ts would silently make it a
   // one-layout fix, the failure this repository keeps having.
   it('the branch lives above the layout split, not inside a layout', () => {
-    const root = resolve(__dirname, '../..');
+    const root = resolve(__dirname, '..');
     const read = p => readFileSync(resolve(root, p), 'utf8');
-    expect(read('core/src/card-base.ts')).toContain('no_scale');
-    expect(read('core/src/components/card-content.ts')).not.toContain('no_scale');
+    expect(read('src/card-base.ts')).toContain('no_scale');
+    expect(read('src/components/card-content.ts')).not.toContain('no_scale');
   });
 });
 
@@ -200,6 +200,7 @@ describe('the refusal stops at the sensor', () => {
     const c = new SensorMonitorCard();
     c.hass = { states: STATES(12), entities: {} };
     c.setConfig({
+      display: { language: 'en' },
       sensors: {
         bare: { entity: 'sensor.x', name: 'Bare' },
         graded: { entity: 'sensor.x', name: 'Graded', setpoint: 12, step: 2 },

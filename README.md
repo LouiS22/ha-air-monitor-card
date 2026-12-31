@@ -1,28 +1,23 @@
 # Air Monitor Card
 
-[![Release][release-shield]][release-link] [![HACS][hacs-shield]][hacs-link] [![GitHub Activity][commits-shield]][commits-link]
+[![HACS][hacs-shield]][hacs-link] [![Build][build-shield]][build-link]
 
 > Visualize the air you breathe: track pollutants, comfort, and health indicators in every room of your home.
 
-![screenshot](example/hero.gif)
+![screenshot](example/hero.png)
 
 [See the eight ways to configure this card](example/screenshots.md)
 
-> ### Already using this card? Change the type in your YAML.
+> ### Upgrading from `custom:air-quality-card`? Change the type in your YAML.
 >
 > ```yaml
 > type: custom:air-monitor-card   # was custom:air-quality-card
 > ```
 >
-> Nothing else changes: same sensors, same options, same look. Your existing
-> `custom:air-quality-card` keeps working and will keep working, so there is no
-> deadline and nothing breaks if you never touch it.
->
-> The reason to change is that four cards on GitHub claim the name
-> `air-quality-card`, and a browser lets only one of them exist. Install any of
-> the others and whichever loads second simply does not appear, with no error to
-> explain why. `air-monitor-card` belongs to this card alone, so it cannot happen
-> to you.
+> Since version 0.1.0 of this repository the card registers `air-monitor-card` only. The old
+> `air-quality-card` name is used by several other HACS cards, and a browser
+> lets only one of them exist, so keeping it here could stop another card from
+> loading. Sensors, options and look are unchanged.
 
 ---
 
@@ -30,7 +25,7 @@
 
 Indoor air can be **2-5× more polluted** than outdoor air. Most people spend 90% of their time indoors, yet few monitor what they're breathing.
 
-This card monitors up to **15 parameters** from popular sensors like Airthings, Xiaomi, SCD40, and Ikea Vindstyrka.
+This card monitors up to **17 parameters** from popular sensors like Sensirion, Airthings, Xiaomi, SCD40, and Ikea Vindstyrka.
 
 See at a glance if CO2 is climbing in your bedroom, if VOCs spike after cooking, or if particulate levels are safe for your family.
 
@@ -44,7 +39,7 @@ See at a glance if CO2 is climbing in your bedroom, if VOCs spike after cooking,
 
 ---
 
-## Sensors (15 presets)
+## Sensors (17 presets)
 
 Every sensor comes with **preset ideal ranges**: just point to your entity and the card handles the rest. Override any value to match your setup.
 
@@ -57,8 +52,8 @@ Every sensor comes with **preset ideal ranges**: just point to your entity and t
 | Sensor | Key | Unit | Defaults |
 |--------|-----|------|:----------------:|
 | Temperature | `temperature` | °C | 21 |
-| Humidity | `humidity` | % | 45 |
-| Noise Level | `noise` | dB | 40 |
+| Humidity | `humidity` | % | 40 |
+| Noise Level | `noise` | dB | 35 / 45 / 55 / 65 |
 
 ### Particulates
 
@@ -68,11 +63,15 @@ Every sensor comes with **preset ideal ranges**: just point to your entity and t
 
 | Sensor | Key | Unit | Defaults |
 |--------|-----|------|:----------------:|
-| PM1 | `pm1` | µg/m³ | 15 / 37.5 / 50 / 75 |
-| PM2.5 | `pm25` | µg/m³ | 15 / 37.5 / 50 / 75 |
-| PM4 | `pm4` | µg/m³ | 15 / 37.5 / 50 / 75 |
-| PM10 | `pm10` | µg/m³ | 45 / 75 / 100 / 150 |
-| Air Quality Index | `aqi` | AQI | 50 |
+| PM1 | `pm1` | µg/m³ | 10 / 37.5 |
+| PM2.5 | `pm25` | µg/m³ | 10 / 37.5 |
+| PM4 | `pm4` | µg/m³ | 10 / 37.5 |
+| PM10 | `pm10` | µg/m³ | 20 / 75 |
+| Air Quality Index | `aqi` | AQI | 51 / 101 / 151 / 201 |
+
+Defaults follow the Hungarian indoor guideline, here and for CO2, formaldehyde
+and humidity. Pick another scale with
+[`air_quality_standard`](#indoor-and-outdoor-scales).
 
 ### Gases & Chemicals
 
@@ -83,10 +82,12 @@ Every sensor comes with **preset ideal ranges**: just point to your entity and t
 | Sensor | Key | Unit | Defaults |
 |--------|-----|------|:----------------:|
 | Carbon Monoxide | `co` | ppm | 6 / 9 / 30 / 87 |
-| CO2 | `co2` | ppm | 500 / 800 / 1000 / 2000 |
+| CO2 | `co2` | ppm | 1200 / 1500 |
 | VOC | `voc` | ppb | 250 / 500 / 1000 / 2000 |
 | TVOC | `tvoc` | µg/m³ | 300 / 1000 / 3000 / 10000 |
-| Formaldehyde | `formaldehyde` | µg/m³ | 10 / 30 / 50 / 100 |
+| VOC Index (Sensirion) | `voc_index` | – | 200 / 250 / 350 / 400 |
+| NOx Index (Sensirion) | `nox_index` | – | 50 / 100 / 300 / 350 |
+| Formaldehyde | `formaldehyde` | µg/m³ | 30 / 100 |
 | Radon | `radon` | Bq/m³ | 50 / 100 / 150 / 300 |
 
 ### Environment
@@ -114,11 +115,13 @@ Community-tested devices that work with this card:
 | [Amazon Smart Air Quality Monitor](https://www.amazon.com/Introducing-Amazon-Smart-Quality-Monitor/dp/B08W8KS8D3) | None native ([request](https://community.home-assistant.io/t/integrate-amazon-smart-air-quality-monitor/435717)) | PM2.5, VOC, carbon monoxide, temperature, humidity. Alexa only, so the readings have to be bridged in. The card gained its CO preset for it. |
 | Airthings Wave Plus / View Plus | Airthings BLE / Cloud | Radon, CO2, VOC, temperature, humidity, pressure. The gold standard for indoor air. |
 | Ikea VINDSTYRKA | ZHA / Zigbee2MQTT | Affordable PM2.5 and TVOC sensor. Zigbee connected. |
+| Sensirion MyCO2, SHT4x Gadget | Sensirion BLE | CO2, temperature, humidity over Bluetooth. Found by the card on its own. |
+| Sensirion SEN5x, SGP4x | ESPHome | PM1 to PM10, VOC and NOx Index. Put "Sensirion" in the device name and the card finds it. |
 | SCD40/SCD41 (via ESPHome) | ESPHome | Accurate CO2, temperature, humidity on an ESP32. DIY-friendly. |
 | Xiaomi/Aqara Air Quality Monitor | Xiaomi Miot / ZHA | CO2, PM2.5, temperature, humidity. Affordable and widely available. |
 | PurpleAir / SDS011 | ESPHome / REST API | Precise PM2.5/PM10 sensors for outdoor or indoor particulate monitoring. |
 
-> Know a device that works? [Open an issue](https://github.com/wilsto/air-quality-card/issues) to add it!
+> Know a device that works? [Open an issue](https://github.com/LouiS22/ha-air-monitor-card/issues) to add it!
 
 ---
 
@@ -126,16 +129,17 @@ Community-tested devices that work with this card:
 
 ### HACS (recommended)
 
-1. Open [HACS](https://hacs.xyz/) → **Frontend** → search for **Air Monitor Card**
-2. Install and reload your browser
+1. Open [HACS](https://hacs.xyz/) → three-dot menu → **Custom repositories**
+2. Add `https://github.com/LouiS22/ha-air-monitor-card` with the type **Dashboard**
+3. Install **Air Monitor Card** and reload your browser
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wilsto&repository=air-quality-card&category=plugin)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-air-monitor-card&category=plugin)
 
 ### Manual
 
-1. Download `air-quality-card.js` from the [latest release](https://github.com/wilsto/air-quality-card/releases)
-2. Copy to `config/www/community/air-quality-card/`
-3. Add resource: `/local/community/air-quality-card/air-quality-card.js` (type: module)
+1. Download [`ha-air-monitor-card.js`](https://github.com/LouiS22/ha-air-monitor-card/blob/master/dist/ha-air-monitor-card.js) from the `dist` folder
+2. Copy to `config/www/community/ha-air-monitor-card/`
+3. Add resource: `/local/community/ha-air-monitor-card/ha-air-monitor-card.js` (type: module)
 
 ---
 
@@ -159,7 +163,7 @@ That's it! The card uses sensible defaults for everything else.
 
 ## Configuration
 
-> **Two names work.** Use `custom:air-monitor-card` in new cards. `custom:air-quality-card` still works and nothing needs changing, but several other cards publish that same name, and only one of them can load. The name above is ours alone.
+> **One name.** The card type is `custom:air-monitor-card`. The former `custom:air-quality-card` was removed in version 0.1.0 of this repository because other cards use it.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -167,18 +171,20 @@ That's it! The card uses sensible defaults for everything else.
 | `sensors` | object | - | Sensor definitions (see below) |
 | `status_entity` | string | - | Entity whose state is shown as a badge at the top of the card |
 | `battery_entity` | string | - | One battery for the whole device, shown once beside the status |
+| `air_quality_standard` | string | `hu_indoor` | Scale the readings are judged on: `hu_indoor`, `hu_outdoor`, `eu_outdoor` or `who`, see [Indoor and outdoor scales](#indoor-and-outdoor-scales) |
 | `display.compact` | boolean | `false` | Compact display mode |
 | `display.show_names` | boolean | `true` | Show sensor names |
 | `display.show_icons` | boolean | `true` | Show sensor icons |
 | `display.show_units` | boolean | `true` | Show units |
 | `display.show_labels` | boolean | `true` | Show range labels |
-| `display.gradient` | boolean | `true` | Show gradient bar |
+| `display.gradient` | boolean | `true` | Smooth gradient on the bar. `false` paints flat bands cut at the scale's own boundaries. A scale built with `limits` is always painted in flat bands |
 | `display.blink` | boolean | `false` | Blink a reading that falls in the worst band of its scale. Honours `prefers-reduced-motion`, which replaces the blink with a static outline |
 | `display.band_fill` | boolean | `false` | Compact mode only: fill the reading row with the colour of its band, so severity reads at a glance. The full layout already colours its value bubble. The cost: the fill hides the threshold marks under the label |
+| `display.show_standard` | boolean | `true` | Name the scale in use, indoor or outdoor, under the readings |
 | `display.show_last_updated` | boolean | `false` | Show last update time |
 | `display.name_font_size` | string | - | Font size of the sensor name, e.g. `0.8em` |
 | `display.name_font_weight` | string | - | Font weight of the sensor name |
-| `display.language` | string | `en` | Language code, one of the 17 shipped |
+| `display.language` | string | `hu` | Language of the card and of its editor: one of the 17 shipped codes, or `auto` to follow Home Assistant |
 | `colors.*` | string | - | Any colour of the palette, see the Colours section |
 
 ### Per-sensor overrides
@@ -212,7 +218,7 @@ Every option a sensor accepts:
 | `step_low` | number | Band width below the setpoint, when it differs |
 | `step_high` | number | Band width above the setpoint |
 | `min_limit` | number | Lowest value the bar will show |
-| `limits` | number[] | Four explicit boundaries. Replaces `setpoint` and `step`, which are then ignored |
+| `limits` | number[] | Four explicit boundaries for five bands, or two for three zones (green, yellow, red). Replaces `setpoint` and `step`, which are then ignored. A `setpoint` you write replaces the `limits` of a preset |
 | `direction` | string | `lower_is_better` (default) or `higher_is_better`, with `limits` |
 | `mode` | string | `centric` or `heatflow`, when no preset decides it |
 | `min` | number | string | Number = scale bound. String = entity placing a marker |
@@ -235,6 +241,91 @@ Without them, the bar spans `setpoint ± 3 × step`, and the coloured zones
 change every `step`. So `step` is what widens or narrows the green zone:
 a larger `step` is more tolerant, a smaller one more strict.
 
+### Indoor and outdoor scales
+
+Indoor and outdoor air are judged by different documents, so the card lets you
+choose, in YAML or in the visual editor, and writes the choice under the
+readings:
+
+```yaml
+type: custom:air-monitor-card
+air_quality_standard: hu_indoor    # the default
+sensors:
+  co2:
+    entity: sensor.your_co2_sensor
+```
+
+| Value | For | Source |
+|---|---|---|
+| `hu_indoor` | **Indoor** | Hungarian guideline values of the [NNGYK](https://nngyk.gov.hu/hu/levego/belteri-levego.html), 2024 |
+| `hu_outdoor` | **Outdoor** | [Hungarian air quality index](https://legszennyezettseg.met.hu/levegominoseg/informacio/aq-index-tajekoztato) |
+| `eu_outdoor` | **Outdoor** | [European Air Quality Index](https://airindex.eea.europa.eu/AQI/index.html) |
+| `who` | **Both** | WHO 24-hour figures for particulates, US EPA index for AQI |
+
+What each one sets:
+
+| Sensor | `hu_indoor` | `hu_outdoor` | `eu_outdoor` | `who` |
+|---|---|---|---|---|
+| PM2.5, PM1, PM4 (µg/m³) | 10 / 37.5 | 10 / 20 / 25 / 50 | 5 / 15 / 50 / 90 | 15 / 37.5 / 50 / 75 |
+| PM10 (µg/m³) | 20 / 75 | 20 / 40 / 50 / 100 | 15 / 45 / 120 / 195 | 45 / 75 / 100 / 150 |
+| AQI | 51 / 101 / 151 / 201 | 51 / 101 / 151 / 201 | 20 / 40 / 60 / 80 | 51 / 101 / 151 / 201 |
+| CO2 (ppm) | 1200 / 1500 | 500 / 800 / 1000 / 2000 | same | same |
+| Formaldehyde (µg/m³) | 30 / 100 | 10 / 30 / 50 / 100 | same | same |
+| Humidity, ideal (%) | 30 to 55 | 40 to 60 | same | same |
+
+- **The indoor scale has three zones**: *Within guideline*, *Above guideline*
+  and *Above action level*. The NNGYK gives two values per pollutant, a
+  long-term guideline and a value that calls for action. It is a
+  recommendation, not law, and there is no official Hungarian indoor index.
+- **Its values are averages**: one hour for the CO2 action value, 24 hours for
+  particulates, a week for formaldehyde. A single reading is an indication.
+- **The outdoor indexes have six categories**, the card five bands: the last
+  one covers the two worst.
+- **An index number is an outdoor figure.** Only `eu_outdoor` changes the `aqi`
+  scale, to the 0 to 100 European index as Open-Meteo computes it.
+- **PM1 and PM4 are in none of these documents.** They follow PM2.5.
+- **Carbon monoxide is on the WHO scale everywhere**, and so are radon, VOC,
+  TVOC and noise on their own. The NNGYK action value for carbon monoxide is
+  stricter, 4 mg/m³, about 3.5 ppm. This card is not a substitute for a CO alarm.
+- A sensor's own `limits` or `setpoint` still wins.
+
+### Sensirion sensors
+
+When you add the card, it looks for Sensirion entities and fills itself in: an
+entity counts when "sensirion" is in its ID, its name, its integration, or the
+name or maker of its device. Each one goes to its measurement by its device
+class or by the words of its name, in English or in Hungarian: temperature,
+humidity, CO2, PM1, PM2.5, PM4, PM10, VOC Index, NOx Index, VOC, TVOC and
+formaldehyde. Two sensors for the same measurement are listed under their own
+names. Battery, signal and diagnostic entities are left out.
+
+Without Sensirion sensors the card starts from up to three other air sensors.
+A card you already have is never changed.
+
+The VOC and NOx Index are not concentrations. They compare the air with the
+last 24 hours in the same room, where 100 is the average VOC level and 1 the
+usual NOx level. Sensirion publishes no bands for them; the ones used here are
+those [Atmotube](https://support.atmotube.com/en/articles/10450324-sensor-thresholds)
+shows for the same indexes.
+
+### Your own setpoint on a preset with thresholds
+
+Most presets, CO2 for instance, come with thresholds. Write a `setpoint`
+and the card judges the reading around it instead:
+
+```yaml
+sensors:
+  co2:
+    entity: sensor.your_co2_sensor
+    setpoint: 700
+    step: 150
+```
+
+Without a `step`, the width of the preset's second band is used, 300 ppm for
+CO2. A `step` alone changes nothing on such a preset. A `setpoint_entity` works
+the same way, and the thresholds of the preset stay in use while that entity
+has no value.
+
 ### Every sensor needs a scale
 
 A reading is only worth showing if it can be compared to something. A sensor
@@ -243,7 +334,7 @@ and draws no bar for it, while the rest of the card keeps working.
 
 A sensor has a scale when it has either of these:
 
-- four explicit `limits`, or
+- four explicit `limits`, or two for three zones, or
 - a `setpoint`, written here, read from `setpoint_entity`, or inherited from
   the preset.
 
@@ -337,7 +428,7 @@ card_mod:
   style: |
     .pool-monitor-title { font-size: 2rem !important; }
     .entity-icon { color: var(--error-color); }
-    .gauge-scale { font-size: 1.1em !important; }
+    .gauge-label { font-size: 1.1em !important; }
 ```
 
 > **Why some rules need `!important`.** The card ships its styles as an
@@ -353,12 +444,13 @@ card_mod:
 | --- | --- |
 | `.pool-monitor-title` | Card title |
 | `.entity-icon` / `.entity-icon-compact` | Sensor icon, normal and compact modes |
-| `.gauge-scale` | Row of numbers under the bar |
-| `.grid-item-text-box` | Sensor name and value |
+| `.gauge-label` | Numbers under the bar |
+| `.marker` | Value bubble above the bar, normal mode |
 | `.status-badge` | Status badge |
 | `.battery-indicator` | Battery level indicator |
 | `.progress-bar-child` | The coloured bar itself |
-| `.cursor` / `.cursor-text` | Current-value marker and its label |
+| `.triangle` / `.compact-cursor` | Current-value cursor, normal and compact modes |
+| `.cursor-text` | Name and value on the bar, compact mode |
 
 > Marker positions and colours are computed per reading and set inline, so
 > they follow the sensor value rather than a stylesheet. Everything listed
@@ -394,7 +486,18 @@ colors:
 
 17 languages supported: Català, Čeština, Dansk, Deutsch, English, Español, Français, עברית, Magyar, Italiano, Nederlands, Português, Português (Brasil), Română, Русский, Slovenčina, Svenska.
 
-Set one with `display.language`, or pick it in the visual editor.
+The card and its editor speak Hungarian by default. Set another language with
+`display.language` or pick it in the visual editor. `auto` follows the language
+of Home Assistant:
+
+```yaml
+display:
+  language: en      # or auto
+```
+
+The names of the threshold bands (Good, Fair, Moderate, Poor, Very Poor) and the
+editor are translated into Hungarian, English and French. Other languages show
+these in English.
 
 ---
 
@@ -402,21 +505,22 @@ Set one with `display.language`, or pick it in the visual editor.
 
 **The card does not appear, or Home Assistant says `Custom element doesn't exist`.**
 Reload the page while bypassing the cache (Ctrl+Shift+R, or Cmd+Shift+R on a Mac). In the companion app, clear the frontend cache in its settings. Then check that the resource is listed under Settings → Dashboards → Resources: HACS adds it on install.
-If another card named `air-quality-card` is installed, only one of the two can load. Write `type: custom:air-monitor-card`, which belongs to this card alone.
+If your configuration still says `custom:air-quality-card`, change it to `custom:air-monitor-card`: the old name was removed in version 0.1.0 of this repository.
 
-**A warning is shown where a reading should be.** The card says what is wrong in your language. In English:
+**A warning is shown where a reading should be.** The card says what is wrong in its own language. In English:
 
 - *This card has no sensor to show. Add at least one under `sensors` in the card configuration.* The card has no sensor yet: see [Quick Start](#quick-start).
 - *Entity `<entity>` could not be found. Check that the entity ID is spelled the way Home Assistant has it, and that the integration providing it is loaded.* Compare the ID with Settings → Devices & services → Entities.
 - *Sensor `<name>` is not one this card knows. Pick a sensor from the list in the visual editor, or write its key exactly as the documentation spells it.* The key under `sensors:` is misspelled.
 - *Sensor `<name>` has no scale, so no reading can be judged against anything. Give it four `limits`, or a `setpoint` with a `step`. Note that `min` and `max` only size the bar, they are not a scale.* See [Every sensor needs a scale](#every-sensor-needs-a-scale).
-- *No data for this sensor.* The entity has no readable value. Look at its state in Developer Tools → States: `unknown` or `unavailable` comes from the integration, not from the card.
+
+**A row is grey and shows "Unavailable" or a dash.** The entity has no readable value. Look at its state in Developer Tools → States: `unknown` or `unavailable` comes from the integration, not from the card.
 
 **A reading I consider fine is painted orange or red.**
 The bands come from a `setpoint` with a `step`, or from four `limits`. Write your own for that sensor, as shown in [Per-sensor overrides](#per-sensor-overrides). `min` and `max` change the size of the bar, not the bands.
 
 **My sensor reports in Fahrenheit.**
-Nothing to do. Since the October 2026 release, a preset written in °C follows a sensor that reports in °F, and the reading keeps the number Home Assistant shows. A `setpoint` or `step` you write yourself is read in your sensor's unit.
+Nothing to do. A preset written in °C follows a sensor that reports in °F, and the reading keeps the number Home Assistant shows. A `setpoint` or `step` you write yourself is read in your sensor's unit.
 
 **Too many or too few decimals.**
 The card uses the display precision Home Assistant has for the entity. Change it in the entity's settings, under Display precision.
@@ -433,11 +537,13 @@ card-mod is a separate card and must be installed first: see [Styling](#styling)
 **Will my device work?**
 Any device that gives Home Assistant a numeric sensor works. Some are listed under [Compatible Hardware](#compatible-hardware).
 
-Still stuck? [Open an issue](https://github.com/wilsto/air-quality-card/issues) with your card YAML, your Home Assistant version and a screenshot.
+Still stuck? [Open an issue](https://github.com/LouiS22/ha-air-monitor-card/issues) with your card YAML, your Home Assistant version and a screenshot.
 
 ---
 
 ## Support
+
+This card is a fork of [wilsto/air-quality-card](https://github.com/wilsto/air-quality-card). To thank its original author:
 
 [![coffee](https://www.buymeacoffee.com/assets/img/custom_images/black_img.png)](https://bmc.link/wilsto)
 
@@ -474,19 +580,17 @@ This card wouldn't be what it is today without our amazing contributors!
 
 ## Monitor Cards Family
 
-This card is part of the **monitor-cards** family: same rendering engine, same features, different presets:
+This card started from the **monitor-cards** family by wilsto, which shares one rendering engine with different presets:
 
 | Card | For | Sensors |
 |------|-----|---------|
 | [Pool Monitor Card](https://github.com/wilsto/pool-monitor-card) | Pool & spa owners | 28 presets |
 | [Aquarium Monitor Card](https://github.com/wilsto/aquarium-monitor-card) | Freshwater & saltwater aquarium keepers | 15 presets |
-| [Air Monitor Card](https://github.com/wilsto/air-quality-card) | Homeowners concerned about indoor air quality | 15 presets ← *you are here* |
+| [Air Monitor Card](https://github.com/LouiS22/ha-air-monitor-card) | Homeowners concerned about indoor air quality | 17 presets ← *you are here* |
 | [Sensor Monitor Card](https://github.com/wilsto/sensor-monitor-card) | Home Assistant power users | unlimited (custom) |
 
 <!-- Badges -->
-[release-shield]: https://img.shields.io/github/v/release/wilsto/air-quality-card?style=flat-square
-[release-link]: https://github.com/wilsto/air-quality-card/releases/latest
-[hacs-shield]: https://img.shields.io/badge/HACS-Default-orange.svg?style=flat-square
+[hacs-shield]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=flat-square
 [hacs-link]: https://hacs.xyz/
-[commits-shield]: https://img.shields.io/github/commit-activity/y/wilsto/air-quality-card?style=flat-square
-[commits-link]: https://github.com/wilsto/air-quality-card/commits/main
+[build-shield]: https://img.shields.io/github/actions/workflow/status/LouiS22/ha-air-monitor-card/validate.yaml?style=flat-square
+[build-link]: https://github.com/LouiS22/ha-air-monitor-card/actions

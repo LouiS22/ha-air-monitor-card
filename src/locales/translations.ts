@@ -38,6 +38,31 @@ export const translations: Record<string, TranslationSet> = {
   da,
 };
 
+/** What the card speaks when nothing is configured. */
+export const DEFAULT_LANGUAGE = 'hu';
+
+/** The `display.language` value that means "whatever Home Assistant is in". */
+export const AUTO_LANGUAGE = 'auto';
+
+/**
+ * The locale to use for a `display.language` setting.
+ *
+ * Nothing configured means the default language. `auto` follows Home
+ * Assistant, dropping the region when only the base language is translated
+ * (`en-GB` reads `en`), and reads English when neither is.
+ */
+export const resolveLanguage = (
+  setting: string | undefined,
+  hass?: { language?: string; locale?: { language?: string } },
+): string => {
+  if (!setting) return DEFAULT_LANGUAGE;
+  if (setting !== AUTO_LANGUAGE) return setting;
+  const wanted = (hass?.locale?.language || hass?.language || '').toLowerCase();
+  if (translations[wanted]) return wanted;
+  const base = wanted.split('-')[0];
+  return translations[base] ? base : 'en';
+};
+
 /**
  * Looks a key up in `lang`, falling back to English key by key.
  *

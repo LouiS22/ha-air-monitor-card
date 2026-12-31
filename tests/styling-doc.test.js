@@ -8,11 +8,11 @@ import { styles } from '../src/styles/styles.js';
 // the user writes the rule, nothing happens, and nothing says why. Three
 // hand-maintained lists drifted this way already (languages, twice, and the
 // sensor options table).
-const root = resolve(__dirname, '../../..');
+const root = resolve(__dirname, '..');
 
 const documentedClasses = () => {
   const readme = readFileSync(
-    resolve(root, 'scripts/dist-readmes/pool-monitor-card/README.md'),
+    resolve(root, 'README.md'),
     'utf8',
   );
   const styling = readme.slice(readme.indexOf('### Styling'));
@@ -29,7 +29,7 @@ describe('every class the README offers actually exists', () => {
     const css = styles.cssText;
     // Whole-token match: `.entity-icon` must not be satisfied by
     // `.entity-icon-renamed`, which merely contains it as a substring.
-    const present = c => new RegExp('\.' + c + '(?![\w-])').test(css);
+    const present = c => new RegExp('\\.' + c + '(?![\\w-])').test(css);
     const absentes = documentedClasses().filter(c => !present(c));
     expect(absentes).toEqual([]);
   });
