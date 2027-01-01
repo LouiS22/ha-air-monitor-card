@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 This repository is a fork of [wilsto/air-quality-card](https://github.com/wilsto/air-quality-card)
 taken at its version 0.22.2, and numbers its own releases from 0.1.0.
 
+## [0.1.1] - 2027-01-01
+
+### Added
+
+- A [Hungarian guide](README.hu.md) with pictures of the card and its editor in Hungarian
+- Every new version in `package.json` is published as a GitHub release, so Home Assistant shows a version number and release notes with the update
+
+### Changed
+
+- The installation guide starts with the Marketplace, which replaced HACS in Home Assistant 2026.11. The Marketplace leaves the installation steps out of its own page
+- `hacs.json` holds only the keys the Marketplace knows
+
+### Fixed
+
+- The picture of the visual editor showed the original card, in French. It now shows this one
+
 ## [0.1.0] - 2026-12-31
 
 ### Removed
