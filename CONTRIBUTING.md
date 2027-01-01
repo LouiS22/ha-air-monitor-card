@@ -12,9 +12,11 @@ npm test
 npm run build
 ```
 
-`npm run build` writes `dist/ha-air-monitor-card.js`. HACS installs that file,
-so commit it together with the source change. The version lives in
-`package.json` and needs a matching entry in `CHANGELOG.md`.
+`npm run build` writes `dist/ha-air-monitor-card.js`. The Marketplace
+installs that file, so commit it together with the source change. The version
+lives in `package.json` and needs a matching entry in `CHANGELOG.md`. When a
+new version reaches `master` and passes the checks, a workflow publishes it as
+a GitHub release with that entry as its notes.
 
 ## Translations
 

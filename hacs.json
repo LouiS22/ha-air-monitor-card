@@ -1,6 +1,4 @@
 {
   "name": "Air Monitor Card",
-  "content_in_root": false,
-  "filename": "ha-air-monitor-card.js",
-  "render_readme": true
+  "filename": "ha-air-monitor-card.js"
 }

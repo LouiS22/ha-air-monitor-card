@@ -1,6 +1,6 @@
 {
   "name": "ha-air-monitor-card",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Air Monitor Card for Home Assistant",
   "main": "dist/ha-air-monitor-card.js",

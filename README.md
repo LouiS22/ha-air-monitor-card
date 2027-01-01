@@ -1,6 +1,8 @@
 # Air Monitor Card
 
-[![HACS][hacs-shield]][hacs-link] [![Build][build-shield]][build-link]
+[![Marketplace][hacs-shield]][hacs-link] [![Build][build-shield]][build-link]
+
+[Magyar leírás](README.hu.md)
 
 > Visualize the air you breathe: track pollutants, comfort, and health indicators in every room of your home.
 
@@ -125,21 +127,31 @@ Community-tested devices that work with this card:
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 or newer)
 
-1. Open [HACS](https://hacs.xyz/) → three-dot menu → **Custom repositories**
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-air-monitor-card&category=plugin)
+
+Or by hand:
+
+1. Go to **Settings → Marketplace → Add from link**
+2. Enter `https://github.com/LouiS22/ha-air-monitor-card`. If asked for a type, pick **Dashboard**
+3. Open **Air Monitor Card**, install it and reload your browser
+
+### HACS (Home Assistant 2026.10 or older)
+
+1. Open HACS → three-dot menu → **Custom repositories**
 2. Add `https://github.com/LouiS22/ha-air-monitor-card` with the type **Dashboard**
-3. Install **Air Monitor Card** and reload your browser
-
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-air-monitor-card&category=plugin)
+3. Download **Air Monitor Card** and reload your browser
 
 ### Manual
 
-1. Download [`ha-air-monitor-card.js`](https://github.com/LouiS22/ha-air-monitor-card/blob/master/dist/ha-air-monitor-card.js) from the `dist` folder
-2. Copy to `config/www/community/ha-air-monitor-card/`
-3. Add resource: `/local/community/ha-air-monitor-card/ha-air-monitor-card.js` (type: module)
+1. Download `ha-air-monitor-card.js` from the [latest release](https://github.com/LouiS22/ha-air-monitor-card/releases/latest)
+2. Copy it to `config/www/`. If you just created the `www` folder, restart Home Assistant
+3. Under **Settings → Dashboards → ⋮ → Resources**, add `/local/ha-air-monitor-card.js` as a **JavaScript module**
+<!-- ha-marketplace:exclude-end -->
 
 ---
 
@@ -157,7 +169,9 @@ sensors:
     entity: sensor.your_pm25_sensor
 ```
 
-That's it! The card uses sensible defaults for everything else.
+That's it! The card uses sensible defaults for everything else. Every sensor and the most used options can be set in the visual editor too:
+
+![The visual editor of the card](resources/editor.png)
 
 ---
 
@@ -590,7 +604,7 @@ This card started from the **monitor-cards** family by wilsto, which shares one 
 | [Sensor Monitor Card](https://github.com/wilsto/sensor-monitor-card) | Home Assistant power users | unlimited (custom) |
 
 <!-- Badges -->
-[hacs-shield]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=flat-square
-[hacs-link]: https://hacs.xyz/
+[hacs-shield]: https://img.shields.io/badge/Marketplace-Custom-orange.svg?style=flat-square
+[hacs-link]: https://www.hacs.xyz/docs/marketplace/
 [build-shield]: https://img.shields.io/github/actions/workflow/status/LouiS22/ha-air-monitor-card/validate.yaml?style=flat-square
 [build-link]: https://github.com/LouiS22/ha-air-monitor-card/actions
