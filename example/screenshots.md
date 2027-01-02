@@ -6,7 +6,7 @@ Back to the [README](../README.md).
 
 ## Default
 
-Point it at your entities and stop there. Every preset carries its own unit, ideal value and thresholds.
+Point it at your entities and stop there. Every preset carries its own unit, ideal value and thresholds, and the line at the bottom names the scale they come from.
 
 ![Default](default.png)
 
@@ -24,13 +24,13 @@ Names, labels, icons and units can each be turned off. Useful when the card sits
 
 ## Your own colours
 
-The six colours of the scale are yours to set, so the card can follow a theme instead of fighting it.
+The eight colours of the card are yours to set, so the card can follow a theme instead of fighting it.
 
 ![Your own colours](colors.png)
 
 ## Thresholds you set yourself
 
-When the ideal sits at one end rather than in the middle, give the four boundaries and say which way the scale reads. The colours then run one way instead of meeting in the middle.
+When the ideal sits at one end rather than in the middle, give four boundaries, or two for three zones, and say which way the scale reads. The colours then run one way instead of meeting in the middle.
 
 ![Thresholds you set yourself](thresholds.png)
 

@@ -22,9 +22,8 @@ trigger:
     to: "Very Poor"
 ```
 
-The four boundaries and their order are the card's own, read from the same
-registry the card reads, so a threshold that moves in a release moves here
-too. What the card does *not* apply, and neither do these, is any per-sensor
+The boundaries and their order are those of the card's default scale,
+`air_quality_standard: hu_indoor`, and a test keeps the two the same. What the card does *not* apply, and neither do these, is any per-sensor
 `limits` you wrote in your own card configuration: these follow the presets.
 
 **Not verified.** These blocks have not been run on a Home Assistant instance. Their numbers and their band order are checked against the card by a test; their YAML is not.

@@ -19,7 +19,10 @@
 > Since version 0.1.0 of this repository the card registers `air-monitor-card` only. The old
 > `air-quality-card` name is used by several other HACS cards, and a browser
 > lets only one of them exist, so keeping it here could stop another card from
-> loading. Sensors, options and look are unchanged.
+> loading. Your sensors and options keep working. Two defaults differ from the
+> original card: readings are judged on the
+> [Hungarian indoor scale](#indoor-and-outdoor-scales), and the card speaks
+> [Hungarian](#languages). Both can be changed.
 
 ---
 
@@ -235,8 +238,8 @@ Every option a sensor accepts:
 | `limits` | number[] | Four explicit boundaries for five bands, or two for three zones (green, yellow, red). Replaces `setpoint` and `step`, which are then ignored. A `setpoint` you write replaces the `limits` of a preset |
 | `direction` | string | `lower_is_better` (default) or `higher_is_better`, with `limits` |
 | `mode` | string | `centric` or `heatflow`, when no preset decides it |
-| `min` | number | string | Number = scale bound. String = entity placing a marker |
-| `max` | number | string | Same |
+| `min` | number or string | Number = scale bound. String = entity placing a marker |
+| `max` | number or string | Same |
 | `status_entity` | string | A status for this measurement alone, shown as a badge beside it |
 | `battery_entity` | string | Battery of this sensor. For one device with one battery, use the card-level option instead |
 | `availability_entity` | string | Greys the row out when this entity is off |
@@ -251,9 +254,10 @@ Every option a sensor accepts:
 of the visible scale, a **string** is an entity whose value places a tracking
 marker on the bar.
 
-Without them, the bar spans `setpoint ± 3 × step`, and the coloured zones
-change every `step`. So `step` is what widens or narrows the green zone:
-a larger `step` is more tolerant, a smaller one more strict.
+Without them, a scale built on a `setpoint` spans `setpoint ± 3 × step`, and its
+coloured zones change every `step`. So `step` is what widens or narrows the green zone:
+a larger `step` is more tolerant, a smaller one more strict. A scale built on
+`limits` starts at 0 and ends at the `max` of its preset, or at its last limit.
 
 ### Indoor and outdoor scales
 
@@ -367,8 +371,8 @@ replaced with nothing.
 ### Quantities whose ideal is at one end
 
 `centric` and `heatflow` both place the ideal value in the middle. For PM2.5,
-where 0 is best, or ORP, where higher is better, give the four class
-boundaries explicitly and say which way the scale reads:
+where 0 is best, give the boundaries explicitly and say which way the scale
+reads. Four make five bands, two make three zones:
 
 ```yaml
 sensors:
@@ -376,8 +380,11 @@ sensors:
     entity: sensor.pm25
     min: 0
     max: 20
-    limits: [2, 5, 10, 15]    # four boundaries, replaces setpoint/step
+    limits: [2, 5, 10, 15]    # five bands, replaces setpoint/step
     # direction: lower_is_better (default) | higher_is_better
+  radon:
+    entity: sensor.radon
+    limits: [100, 300]        # three zones: green, yellow, red
 ```
 
 ### Several probes for the same measurement
@@ -405,6 +412,21 @@ sensors:
 
 > **The visual editor edits these, but does not create them.** Once a preset is configured it leaves the *Add sensor* list, so the second entry is added in YAML. After that the editor shows both as *#1* and *#2*, each expandable and deletable on its own.
 
+### Size on the dashboard
+
+In the sections view the card takes the full width of a section, and is as tall
+as the sensors it shows: about 90 px for each one, or 40 px with
+`display.compact`. Add or remove a sensor and the height follows. To choose the
+size yourself, use the Layout tab of the card's editor, or YAML:
+
+```yaml
+type: custom:air-monitor-card
+grid_options:
+  columns: 6        # half a section, the narrowest this card allows
+  # rows: 5         # fixes the height; leave it out for automatic height
+sensors: ...
+```
+
 ### Styling
 
 The card renders a standard `ha-card`, so it responds to your Home Assistant
@@ -416,7 +438,7 @@ any other card.
 > bundled with it. Until it is installed a `card_mod:` block is simply
 > ignored: the styles do nothing and no error says why.
 >
-> It is in the HACS default store. HACS → search **card-mod** → install →
+> It is in the Marketplace (HACS before Home Assistant 2026.11): search **card-mod** → install →
 > reload your browser. Everything in this section assumes it is there;
 > installation details live in the
 > [card-mod repository](https://github.com/thomasloven/lovelace-card-mod).
@@ -483,18 +505,17 @@ colors:
 
 | Key | Default | What it paints |
 | --- | --- | --- |
-| `colors.low` | `#fdcb6e` | One band out from the ideal, on either side of a centric scale |
-| `colors.warn` | `#e17055` | The outer band, and the hot end of a `heatflow` scale |
-| `colors.normal` | `#00b894` | The ideal band, in every mode |
-| `colors.fair` | `#7ec181` | Second band of a `limits` scale, still acceptable but no longer ideal |
+| `colors.low` | `#fdcb6e` | One band out from the ideal, on either side of a centric scale. The middle of a `limits` scale |
+| `colors.warn` | `#e17055` | The outer band, and the hot end of a `heatflow` scale. The worst zone of two `limits`, the fourth band of four |
+| `colors.normal` | `#00b894` | The ideal or best band, in every mode |
+| `colors.fair` | `#7ec181` | Second band of a scale with four `limits`, still acceptable but no longer ideal |
 | `colors.cool` | `#00BFFF` | The cold end of a `heatflow` scale, and the low end of its gradient bar |
-| `colors.hazardous` | `#8e44ad` | Worst band of a `limits` scale |
+| `colors.hazardous` | `#8e44ad` | Worst band of a scale with four `limits` |
 | `colors.marker` | `#000000` | The current-value cursor |
 | `colors.hi_low` | `#00000099` | The `min` and `max` tracking ticks |
 
-> `fair` and `hazardous` only appear on a scale built with `limits`, where
-> the reading runs from good to bad in one direction. A centric scale never
-> reaches them.
+> `fair` and `hazardous` only appear on a scale with four `limits`. A centric
+> scale and the three zones of the indoor scale never reach them.
 
 ### Languages
 
@@ -509,8 +530,8 @@ display:
   language: en      # or auto
 ```
 
-The names of the threshold bands (Good, Fair, Moderate, Poor, Very Poor) and the
-editor are translated into Hungarian, English and French. Other languages show
+The names of the threshold bands (Good, Fair, Moderate, Poor, Very Poor), those of
+the indoor zones, the line naming the scale and the editor are translated into Hungarian, English and French. Other languages show
 these in English.
 
 ---
@@ -518,10 +539,10 @@ these in English.
 ## Troubleshooting
 
 **The card does not appear, or Home Assistant says `Custom element doesn't exist`.**
-Reload the page while bypassing the cache (Ctrl+Shift+R, or Cmd+Shift+R on a Mac). In the companion app, clear the frontend cache in its settings. Then check that the resource is listed under Settings → Dashboards → Resources: HACS adds it on install.
+Reload the page while bypassing the cache (Ctrl+Shift+R, or Cmd+Shift+R on a Mac). In the companion app, clear the frontend cache in its settings. Then check that the resource is listed under Settings → Dashboards → Resources: the Marketplace and HACS add it on install.
 If your configuration still says `custom:air-quality-card`, change it to `custom:air-monitor-card`: the old name was removed in version 0.1.0 of this repository.
 
-**There is empty space under the card.** In the sections view the card is as tall as the sensors it shows, since version 0.1.2. If the space stays after the update, a fixed height was saved with the card: remove the `rows` line under `grid_options` in its YAML, or turn on automatic height on the Layout tab of its editor.
+**There is empty space under the card.** In the sections view the card is as tall as the sensors it shows, since version 0.1.2: see [Size on the dashboard](#size-on-the-dashboard). If the space stays after the update, a fixed height was saved with the card: remove the `rows` line under `grid_options` in its YAML, or turn on automatic height on the Layout tab of its editor.
 
 **A warning is shown where a reading should be.** The card says what is wrong in its own language. In English:
 
@@ -533,7 +554,10 @@ If your configuration still says `custom:air-quality-card`, change it to `custom
 **A row is grey and shows "Unavailable" or a dash.** The entity has no readable value. Look at its state in Developer Tools → States: `unknown` or `unavailable` comes from the integration, not from the card.
 
 **A reading I consider fine is painted orange or red.**
-The bands come from a `setpoint` with a `step`, or from four `limits`. Write your own for that sensor, as shown in [Per-sensor overrides](#per-sensor-overrides). `min` and `max` change the size of the bar, not the bands.
+The bands come from the [scale you picked](#indoor-and-outdoor-scales), indoor by default. Choose another with `air_quality_standard`, or write your own for that sensor, as shown in [Per-sensor overrides](#per-sensor-overrides). `min` and `max` change the size of the bar, not the bands.
+
+**My Sensirion sensor was not found.**
+The search runs once, when the card is added. See [Sensirion sensors](#sensirion-sensors) for what it looks at. Otherwise add the sensor by hand in the editor.
 
 **My sensor reports in Fahrenheit.**
 Nothing to do. A preset written in °C follows a sensor that reports in °F, and the reading keeps the number Home Assistant shows. A `setpoint` or `step` you write yourself is read in your sensor's unit.

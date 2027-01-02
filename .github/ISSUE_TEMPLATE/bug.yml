@@ -24,7 +24,7 @@ body:
     id: card_version
     attributes:
       label: Card version
-      description: Shown in HACS, for example 0.1.0.
+      description: Shown in the Marketplace or HACS, for example 0.1.2.
     validations:
       required: true
   - type: input

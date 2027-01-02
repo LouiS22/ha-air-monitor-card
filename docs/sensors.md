@@ -64,7 +64,7 @@ Larger particles (dust, pollen). WHO 2021 guideline: 15 µg/m³ as an annual mea
 - **Unit**: AQI
 - **Defaults**: 51 / 101 / 151 / 201
 
-US EPA index, lower is better: 0-50 Good, 51-100 Moderate, 101-150 Unhealthy for sensitive groups, 151-200 Unhealthy, 201 and above Very Unhealthy. The card names these five bands Good, Fair, Moderate, Poor and Very Poor. If your sensor reports another national index, give it its own `limits`.
+US EPA index, lower is better: 0-50 Good, 51-100 Moderate, 101-150 Unhealthy for sensitive groups, 151-200 Unhealthy, 201 and above Very Unhealthy. The card names these five bands Good, Fair, Moderate, Poor and Very Poor. For the European index, set `air_quality_standard: eu_outdoor`. For another national one, give the sensor its own `limits`.
 
 ## Gases & Chemicals
 
@@ -75,7 +75,7 @@ US EPA index, lower is better: 0-50 Good, 51-100 Moderate, 101-150 Unhealthy for
 - **Unit**: ppm
 - **Defaults**: 6 / 9 / 30 / 87
 
-Colourless and odourless, so the reading is the only warning. Every bound is a WHO indoor air quality guideline value converted at 1 ppm = 1.145 mg/m³ ([WHO Guidelines for Indoor Air Quality: Selected Pollutants](https://www.ncbi.nlm.nih.gov/books/NBK138710/)), and each one belongs to a different exposure time: 6 ppm is the 24-hour figure (7 mg/m³), 9 ppm the 8-hour one (10 mg/m³), 30 ppm the 1-hour one (35 mg/m³), 87 ppm the 15-minute one (100 mg/m³). The bands therefore say how long a level may last, not how bad it is, and all four are set to keep blood carboxyhaemoglobin under 2%, which WHO ties to reduced exercise tolerance in people with ischaemic heart disease, the unborn and adults with heart disease being the groups it names as most at risk. A card displays, it does not sound: this is not a substitute for a CO alarm.
+Colourless and odourless, so the reading is the only warning. Every bound is a WHO indoor air quality guideline value converted at 1 ppm = 1.145 mg/m³ ([WHO Guidelines for Indoor Air Quality: Selected Pollutants](https://www.ncbi.nlm.nih.gov/books/NBK138710/)), and each one belongs to a different exposure time: 6 ppm is the 24-hour figure (7 mg/m³), 9 ppm the 8-hour one (10 mg/m³), 30 ppm the 1-hour one (35 mg/m³), 87 ppm the 15-minute one (100 mg/m³). The bands therefore say how long a level may last, not how bad it is, and all four are set to keep blood carboxyhaemoglobin under 2%, which WHO ties to reduced exercise tolerance in people with ischaemic heart disease, the unborn and adults with heart disease being the groups it names as most at risk. The Hungarian NNGYK gives a stricter action value for indoor air, 4 mg/m³ or about 3.5 ppm, which the card does not use. A card displays, it does not sound: this is not a substitute for a CO alarm.
 
 ### CO2 (`co2`)
 
