@@ -521,6 +521,8 @@ these in English.
 Reload the page while bypassing the cache (Ctrl+Shift+R, or Cmd+Shift+R on a Mac). In the companion app, clear the frontend cache in its settings. Then check that the resource is listed under Settings → Dashboards → Resources: HACS adds it on install.
 If your configuration still says `custom:air-quality-card`, change it to `custom:air-monitor-card`: the old name was removed in version 0.1.0 of this repository.
 
+**There is empty space under the card.** In the sections view the card is as tall as the sensors it shows, since version 0.1.2. If the space stays after the update, a fixed height was saved with the card: remove the `rows` line under `grid_options` in its YAML, or turn on automatic height on the Layout tab of its editor.
+
 **A warning is shown where a reading should be.** The card says what is wrong in its own language. In English:
 
 - *This card has no sensor to show. Add at least one under `sensors` in the card configuration.* The card has no sensor yet: see [Quick Start](#quick-start).

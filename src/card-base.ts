@@ -107,25 +107,29 @@ export class MonitorCardBase extends LitElement {
     >`;
   }
 
+  /**
+   * Height in the 50 px units of the masonry view, which only uses it to even
+   * out its columns. Measured: 53 px around the readings, 35 for a title, then
+   * 88 for each reading, or 38 in the compact layout.
+   */
   getCardSize(): number {
     if (!this.config?.sensors) return 3;
     const sensorCount = Object.values(this.config.sensors).reduce(
       (count: number, s: unknown) => count + (Array.isArray(s) ? s.length : 1),
       0,
     );
-    const compact = this.config?.display?.compact;
-    const titleRows = this.config?.title ? 1 : 0;
-    return titleRows + sensorCount * (compact ? 2 : 3);
+    const perSensor = this.config?.display?.compact ? 38 : 88;
+    const title = this.config?.title ? 35 : 0;
+    return Math.ceil((53 + title + sensorCount * perSensor) / 50);
   }
 
-  getGridOptions(): { rows: number; min_rows: number; columns: number; min_columns: number } {
-    const size = this.getCardSize();
-    return {
-      rows: size,
-      min_rows: Math.max(2, Math.ceil(size / 2)),
-      columns: 12,
-      min_columns: 6,
-    };
+  /**
+   * Width in the sections view. No `rows` on purpose: a number reserves that
+   * many rows of the grid whatever the card draws in them, and leaves the rest
+   * blank. Without it the card is as tall as the readings it shows.
+   */
+  getGridOptions(): { columns: number; min_columns: number } {
+    return { columns: 12, min_columns: 6 };
   }
 
   processData(): Record<string, SensorData> {

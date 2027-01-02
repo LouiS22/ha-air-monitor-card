@@ -41,13 +41,13 @@ describe('Card Height & Layout (issue #74)', () => {
       expect(card.getCardSize()).toBe(3);
     });
 
-    test('should return titleRows + 3 per sensor in normal mode', () => {
+    test('should count the title and one reading in normal mode', () => {
       const card = makeCard({
         title: 'Pool',
         display: { compact: false },
         sensors: { temperature: { entity: 'sensor.temp' } },
       });
-      expect(card.getCardSize()).toBe(4); // 1 title + 1*3
+      expect(card.getCardSize()).toBe(4); // 176 px
     });
 
     test('should scale with multiple sensors', () => {
@@ -59,16 +59,16 @@ describe('Card Height & Layout (issue #74)', () => {
           orp: { entity: 'sensor.orp' },
         },
       });
-      expect(card.getCardSize()).toBe(9); // 0 title + 3*3
+      expect(card.getCardSize()).toBe(7); // 317 px
     });
 
-    test('should return titleRows + 2 per sensor in compact mode', () => {
+    test('should count less per reading in compact mode', () => {
       const card = makeCard({
         title: 'Pool',
         display: { compact: true },
         sensors: { temperature: { entity: 'sensor.temp' } },
       });
-      expect(card.getCardSize()).toBe(3); // 1 title + 1*2
+      expect(card.getCardSize()).toBe(3); // 126 px
     });
 
     test('should handle array sensors', () => {
@@ -78,7 +78,7 @@ describe('Card Height & Layout (issue #74)', () => {
           temperature: [{ entity: 'sensor.temp1' }, { entity: 'sensor.temp2' }],
         },
       });
-      expect(card.getCardSize()).toBe(6); // 0 title + 2*3
+      expect(card.getCardSize()).toBe(5); // 229 px
     });
   });
 
@@ -93,18 +93,20 @@ describe('Card Height & Layout (issue #74)', () => {
       expect(typeof MonitorCardBase.prototype.getGridOptions).toBe('function');
     });
 
-    test('should return valid grid options object', () => {
-      const card = makeCard({
-        display: { compact: false },
-        sensors: { temperature: { entity: 'sensor.temp' } },
-      });
-      const options = card.getGridOptions();
-      expect(options).toHaveProperty('rows');
-      expect(options).toHaveProperty('min_rows');
-      expect(options).toHaveProperty('columns', 12);
-      expect(options).toHaveProperty('min_columns', 6);
-      expect(options.rows).toBeGreaterThanOrEqual(1);
-      expect(options.min_rows).toBeGreaterThanOrEqual(2);
+    test('takes the full width of a section', () => {
+      const card = makeCard({ sensors: { temperature: { entity: 'sensor.temp' } } });
+      expect(card.getGridOptions()).toMatchObject({ columns: 12, min_columns: 6 });
+    });
+
+    // Any number here is reserved by the grid, empty or not. It used to be
+    // three rows per sensor, about twice what the card draws.
+    test('reserves no fixed height, however many sensors there are', () => {
+      for (const count of [1, 3, 10]) {
+        const probes = Array.from({ length: count }, (_, i) => ({ entity: `sensor.t${i}` }));
+        const options = makeCard({ title: 'X', sensors: { temperature: probes } }).getGridOptions();
+        expect(options).not.toHaveProperty('rows');
+        expect(options).not.toHaveProperty('min_rows');
+      }
     });
   });
 });

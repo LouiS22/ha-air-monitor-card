@@ -99,6 +99,7 @@ Az érzékelőnként megadható határértékeket, a színeket és a többi beá
 
 - **„Custom element doesn't exist: air-monitor-card”:** töltsd újra az oldalt Ctrl+F5-tel, telefonon pedig ürítsd a felület gyorsítótárát.
 - **Korábban `custom:air-quality-card` volt a típus?** Írd át erre: `custom:air-monitor-card`. A többi beállítás változatlan.
+- **Üres hely marad a kártya alatt?** A 0.1.2-es verziótól a kártya csak annyi helyet foglal, amennyit a látható szenzorok igényelnek. Ha frissítés után is marad üres hely, a kártyához fix magasság van elmentve: töröld a YAML-ban a `grid_options` alatti `rows` sort, vagy a szerkesztő Elrendezés lapján kapcsold be az automatikus magasságot.
 - Más hibát [itt jelezhetsz](https://github.com/LouiS22/ha-air-monitor-card/issues).
 
 ## Változások

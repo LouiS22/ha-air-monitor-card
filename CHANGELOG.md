@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/).
 This repository is a fork of [wilsto/air-quality-card](https://github.com/wilsto/air-quality-card)
 taken at its version 0.22.2, and numbers its own releases from 0.1.0.
 
+## [0.1.2] - 2027-01-02
+
+### Fixed
+
+- The card is only as tall as the sensors it shows. In the sections view it reserved a fixed three rows per sensor, two in the compact layout, and left about half of them blank
+- In the masonry view it reports its real height, so the columns are balanced better
+
 ## [0.1.1] - 2027-01-01
 
 ### Added
